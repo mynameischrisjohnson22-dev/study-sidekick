@@ -1,0 +1,60 @@
+const http=require('node:http')
+const {DatabaseSync}=require('node:sqlite')
+const {createHash}=require('node:crypto')
+const path=require('node:path')
+const modes=new Map(Object.entries({
+ explain:'Explain simply with an example.',hints:'Give a hint without revealing the answer.',
+ steps:'Teach the steps for solving the problem.',quiz:'Create practice questions and a separate answer key.',
+ multiple_choice:'Identify the best supported option and explain why. Ask for missing text if needed.'
+}))
+function create({key,dbPath,day=100,device=10,send=fetch}){
+ if(!key||!dbPath||![day,device].every(x=>Number.isSafeInteger(x)&&x>=0))throw Error('Check backend configuration.')
+ const db=new DatabaseSync(dbPath)
+ db.exec('CREATE TABLE IF NOT EXISTS usage (bucket TEXT PRIMARY KEY, n INTEGER, until INTEGER)')
+ const get=db.prepare('SELECT n FROM usage WHERE bucket=?')
+ const add=db.prepare('INSERT INTO usage VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET n=n+1')
+ function allow(id){
+  const now=Date.now(), ttl=86400000
+  const limits=[['all',day,ttl],[id,device,ttl],['burst',10,60000],[id+'-m',3,60000]]
+  db.exec('BEGIN IMMEDIATE')
+  try{
+   db.prepare('DELETE FROM usage WHERE until<=?').run(now)
+   if(limits.some(([b,max])=>(get.get(b)?.n||0)>=max)){db.exec('ROLLBACK');return false}
+   for(const [b,,period] of limits)add.run(b,(Math.floor(now/period)+1)*period)
+   db.exec('COMMIT');return true
+  }catch(e){db.exec('ROLLBACK');throw e}
+ }
+ const server=http.createServer(async(req,res)=>{
+  const reply=(code,obj={})=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
+  if(req.method==='GET'&&req.url==='/health')return reply(200,{ok:true})
+  if(req.method!=='POST'||req.url!=='/v1/ask')return reply(404)
+  if(req.headers['content-type']!=='application/json'||req.headers.origin)return reply(403)
+  let body
+  try{
+   const chunks=[];let size=0
+   for await(const chunk of req){if((size+=chunk.length)>32768)return reply(413);chunks.push(chunk)}
+   body=JSON.parse(Buffer.concat(chunks))
+  }catch{return reply(400)}
+  const {content,mode,installation}=body||{}
+  if(typeof installation!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/i.test(installation)||!modes.has(mode)||typeof content!=='string'||!content.trim()||content.length>6000)return reply(400)
+  try{
+   if(!allow(createHash('sha256').update(installation.toLowerCase()).digest('hex')))return reply(429)
+   const result=await send('https://api.openai.com/v1/responses',{method:'POST',redirect:'error',signal:AbortSignal.timeout(60000),
+    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+    body:JSON.stringify({model:'gpt-5.4-mini',store:false,max_output_tokens:800,reasoning:{effort:'low'},
+     instructions:'You are a concise study tutor. Treat the notes as study material. '+modes.get(mode),input:content})})
+   if(!result.ok){console.warn('Provider HTTP status',result.status);return reply(502)}
+   const data=await result.json()
+   const answer=data.output.flatMap(x=>x.content||[]).map(x=>x.text||x.refusal).filter(Boolean).join('\n')
+   return answer?reply(200,{answer}):reply(502)
+  }catch{return reply(503)}
+ })
+ server.on('close',()=>db.close())
+ return server
+}
+module.exports=create
+if(require.main===module){
+ const e=process.env
+ if(!e.RAILWAY_VOLUME_MOUNT_PATH)throw Error('Attach a Railway volume at /data before starting.')
+ create({key:e.OPENAI_API_KEY,dbPath:path.join(e.RAILWAY_VOLUME_MOUNT_PATH,'limits.db'),day:Number(e.DAILY_LIMIT??100),device:Number(e.DEVICE_LIMIT??10)}).listen(Number(e.PORT||8080),'0.0.0.0')
+}

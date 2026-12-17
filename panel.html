@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob: 'self'">
+<title>Study Sidekick</title><link rel="stylesheet" href="panel.css"></head>
+<body>
+<header><b>✦</b> Study Sidekick <button id="settings" aria-label="Settings" title="Settings">⚙</button><button id="mini" aria-label="Minimize">−</button><button id="exit" aria-label="Close">×</button></header>
+<main>
+<section><div class="line"><span id="live">Screen preview</span><button id="share">Share screen</button><button id="stop" hidden>Stop</button></div>
+<video muted playsinline hidden></video>
+<button id="read" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg> Read current frame</button></section>
+<div class="line"><label for="notes">Notes</label><button id="clear">Clear</button></div>
+<textarea id="notes" maxlength="6000" placeholder="Read a frame or type a question…"></textarea>
+<select id="mode" aria-label="Study mode"><option value="explain">Explain simply</option><option value="hints">Give hints</option><option value="steps">Step by step</option><option value="quiz">Practice questions</option><option value="multiple_choice">Multiple choice</option></select>
+<small>Ask sends Notes to Sidekick and OpenAI. Remove private information first.</small><button id="ask">✦ &nbsp; Ask Sidekick &nbsp; →</button>
+<div role="status" id="status">Choose a window or screen to begin.</div>
+<div class="line">Answer<button id="copy" disabled>Copy</button></div>
+<article id="answer">Your answer will appear here.</article>
+</main>
+<dialog><div class="line">Share a screen or window<button id="cancel">Cancel</button></div><div id="sources"></div></dialog>
+<dialog id="prefs"><strong>Hosted AI</strong><p>No personal API key required. Reading a frame happens on this PC. Ask sends your notes, mode and a random installation ID to Sidekick. Notes go to OpenAI for an answer. Usage limits apply.</p><button id="forget">Remove old personal key</button><button id="back">Close</button></dialog><script src="panel.js"></script></body></html>

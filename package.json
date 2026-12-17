@@ -1,0 +1,52 @@
+{
+  "name": "study-sidekick",
+  "version": "1.1.0",
+  "private": true,
+  "main": "main.js",
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "tesseract.js": "^7.0.0"
+  },
+  "description": "Study Sidekick for Windows",
+  "author": "Study Sidekick",
+  "scripts": {
+    "dev": "electron .",
+    "build": "node setup/build.cjs",
+    "publish:local": "node publish.cjs",
+    "release": "npm run build && npm run publish:local",
+    "preview:setup": "node setup/build.cjs --preview"
+  },
+  "devDependencies": {
+    "electron": "45.8.1",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "StudySidekick.Desktop",
+    "productName": "Study Sidekick",
+    "asar": false,
+    "files": [
+      "main.js",
+      "engine.js",
+      "bridge.js",
+      "panel.*",
+      "package.json",
+      "hosted.cjs",
+      "service.json"
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "artifactName": "sidekick-core.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "runAfterFinish": false,
+      "allowElevation": false
+    }
+  }
+}
