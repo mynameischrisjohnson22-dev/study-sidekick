@@ -24,13 +24,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test test.cjs badge.test.cjs
+      - run: node --test test.cjs badge.test.cjs updater.test.cjs
       - run: node configure.cjs
         working-directory: app
       - run: npm ci
         working-directory: app
       - run: npm run build
         working-directory: app
+      - name: Test Windows upgrade in a disposable folder
+        shell: pwsh
+        run: ./tools/windows-smoke.ps1
+        timeout-minutes: 4
+      - name: Record installer hash
+        shell: pwsh
+        run: (Get-FileHash app/dist/Study-Sidekick-Setup.exe -Algorithm SHA256).Hash
       - uses: actions/upload-artifact@v4
         id: upload
         with:

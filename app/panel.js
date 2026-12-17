@@ -128,3 +128,21 @@ update()
 $('settings').onclick=()=>$('prefs').showModal()
 $('back').onclick=()=>$('prefs').close()
 $('forget').onclick=async()=>{await api.forget();$('prefs').close();say('Old personal key removed from this app.')}
+
+if(api.updates){
+  const showUpdate=s=>{
+    const status={idle:'Checks automatically on startup and every six hours.',checking:'Checking for updates…',current:'Up to date.',unpublished:'No update feed published yet.',error:'Update could not be verified or downloaded. Try again later.',development:'Updates require the installed Windows app.',downloading:'Downloading update '+s.percent+'%',ready:'Version '+s.version+' is ready. Installs on exit.'}
+    $('releaseState').textContent='Study Sidekick '+s.current+' · '+status[s.status]
+    $('checkUpdate').disabled=['checking','downloading','ready'].includes(s.status)
+    $('upgrade').hidden=s.status!=='ready'
+    $('releaseMessage').textContent=status[s.status]
+  }
+  api.onUpdate(showUpdate)
+  api.updates('status').then(showUpdate)
+  $('checkUpdate').onclick=()=>api.updates('check').then(showUpdate)
+  $('restartUpdate').onclick=()=>{
+    if(busy)return say('Finish the current request before restarting.')
+    if((notes.value.trim()||video.srcObject||copied)&&!confirm('Restart Sidekick? Screen sharing will stop and unsaved notes and answers will close.'))return
+    api.updates('restart').then(showUpdate)
+  }
+}

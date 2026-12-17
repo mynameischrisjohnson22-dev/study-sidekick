@@ -5,7 +5,9 @@ const hosted=require('./hosted.cjs')
 const service=require('./service.json')
 const engine=require('./engine')
 app.setAppUserModelId('StudySidekick.Desktop')
+if(!app.requestSingleInstanceLock()){app.quit();return}
 let panel, chosen
+app.on('second-instance',()=>{if(panel&&!panel.isDestroyed()){panel.restore();panel.show();panel.focus()}})
 app.whenReady().then(()=>{
   panel=new BrowserWindow({width:385,height:665,minWidth:315,minHeight:430,
     frame:false,alwaysOnTop:true,backgroundColor:'#10121d',title:'Study Sidekick',
@@ -39,6 +41,7 @@ app.whenReady().then(()=>{
     if(name==='ocr')return engine.read(body.image)
     if(name==='explain')return hosted.ask(service.url,app.getPath('userData'),body)
   })
+  require('./updater.cjs').attach(app,panel,ipcMain)
   panel.loadFile('panel.html')
 })
 app.on('window-all-closed',()=>app.quit())

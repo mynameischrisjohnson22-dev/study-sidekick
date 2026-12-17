@@ -1,6 +1,6 @@
 {
   "name": "study-sidekick",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "private": true,
   "main": "main.js",
   "dependencies": {
@@ -31,7 +31,9 @@
       "panel.*",
       "package.json",
       "hosted.cjs",
-      "service.json"
+      "service.json",
+      "updater.cjs",
+      "update-public.pem"
     ],
     "win": {
       "icon": "icon.ico",

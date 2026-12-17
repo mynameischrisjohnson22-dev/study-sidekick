@@ -11,6 +11,7 @@ const refs=['PresentationCore','PresentationFramework','WindowsBase'].map(n=>'/r
 function compile(out,payload){
 run(csc,[payload==='icon.ico'?'/define:PREVIEW':'/define:RELEASE','/nologo','/target:winexe','/platform:x64','/optimize+','/win32icon:icon.ico','/reference:System.Xaml.dll','/reference:System.Windows.Forms.dll',...refs,'/resource:'+path.join(__dirname,'window.xaml')+',ui','/resource:'+payload+',core','/out:'+out,path.join(__dirname,'Setup.cs')])
 }
+if(!process.argv.includes('--preview')&&require('node:crypto').createPublicKey(fs.readFileSync('update-public.pem')).asymmetricKeyType!=='ed25519')throw Error('Expected the publisher public key')
 fs.mkdirSync(dist,{recursive:true})
 const test=path.join(dist,'preview.exe')
 compile(test,'icon.ico')

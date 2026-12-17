@@ -3,6 +3,7 @@
 <title>Study Sidekick</title><link rel="stylesheet" href="panel.css"></head>
 <body>
 <header><b>✦</b> Study Sidekick <button id="settings" aria-label="Settings" title="Settings">⚙</button><button id="mini" aria-label="Minimize">−</button><button id="exit" aria-label="Close">×</button></header>
+<div id="upgrade" hidden role="status"><span id="releaseMessage"></span><button id="restartUpdate">Restart now</button></div>
 <main>
 <section><div class="line"><span id="live">Screen preview</span><button id="share">Share screen</button><button id="stop" hidden>Stop</button></div>
 <video muted playsinline hidden></video>
@@ -16,4 +17,4 @@
 <article id="answer">Your answer will appear here.</article>
 </main>
 <dialog><div class="line">Share a screen or window<button id="cancel">Cancel</button></div><div id="sources"></div></dialog>
-<dialog id="prefs"><strong>Hosted AI</strong><p>No personal API key required. Reading a frame happens on this PC. Ask sends your notes, mode and a random installation ID to Sidekick. Notes go to OpenAI for an answer. Usage limits apply.</p><button id="forget">Remove old personal key</button><button id="back">Close</button></dialog><script src="panel.js"></script></body></html>
+<dialog id="prefs"><strong>App updates</strong><p id="releaseState" aria-live="polite"></p><button id="checkUpdate">Check for updates</button><hr><strong>Hosted AI</strong><p>No personal API key required. Reading a frame happens on this PC. Ask sends your notes, mode and a random installation ID to Sidekick. Notes go to OpenAI for an answer. Usage limits apply.</p><button id="forget">Remove old personal key</button><button id="back">Close</button></dialog><script src="panel.js"></script></body></html>

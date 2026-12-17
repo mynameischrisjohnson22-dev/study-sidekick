@@ -26,7 +26,41 @@ class Setup {
    Text("Info",String.Format("{0:0.0} GB free on this drive. Close Study Sidekick before installing.",free/1073741824.0));
   }catch{Text("Info","Select a writable local folder.");}
  }
- [STAThread] static void Main(){
+ static void Update(string[] args){
+  try{
+   int pid;
+   if(args.Length!=4 || !Int32.TryParse(args[1],out pid) || pid<1)throw new Exception("Invalid update request.");
+   string location=Path.GetFullPath(args[2]);
+   string target=Path.Combine(location,"Study Sidekick.exe");
+   if(!File.Exists(target)||!File.Exists(Path.Combine(location,"resources","app","package.json")))throw new Exception("Please run setup manually in your existing installation folder.");
+   Process parent=null;
+   try{parent=Process.GetProcessById(pid);}catch(ArgumentException){}
+   if(parent!=null){
+    using(parent){
+     if(!parent.WaitForExit(60000))throw new Exception("Close Study Sidekick and try again.");
+    }
+   }
+   string temp=Path.Combine(Path.GetTempPath(),"Sidekick-"+Guid.NewGuid().ToString("N"));
+   Directory.CreateDirectory(temp);
+   try{
+    string core=Path.Combine(temp,"setup.exe");
+    using(var src=Resource("core"))
+    using(var output=File.Create(core)){src.CopyTo(output);}
+    using(var setup=Process.Start(new ProcessStartInfo(core,"/S /currentuser /D="+location){UseShellExecute=false})){
+     setup.WaitForExit();
+     if(setup.ExitCode!=0||!File.Exists(target))throw new Exception("Installation failed. Run the latest official installer manually.");
+    }
+   }finally{try{Directory.Delete(temp,true);}catch{}}
+   if(args[3]=="restart")Process.Start(new ProcessStartInfo(target){WorkingDirectory=location,UseShellExecute=false});
+  }catch(Exception error){
+   Environment.ExitCode=1;
+   MessageBox.Show(error.Message,"Study Sidekick update",MessageBoxButton.OK,MessageBoxImage.Warning);
+  }
+ }
+ [STAThread] static void Main(string[] args){
+  #if RELEASE
+  if(args.Length>0 && args[0]=="--sidekick-update"){Update(args);return;}
+  #endif
   using(var stream=Resource("ui")) w=(Window)XamlReader.Load(stream);
   #if PREVIEW
   preview=true;
