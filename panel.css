@@ -1,0 +1,26 @@
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;color:#f3f1ff;background:#10121d;font:13px "Segoe UI",sans-serif;color-scheme:dark}
+header,.line,button{display:flex;align-items:center;gap:8px}
+header{app-region:drag;-webkit-app-region:drag;padding:0 6px 0 15px;height:42px;font-weight:650;border-bottom:1px solid #272937}
+b{font-size:19px;color:#ac95ff}
+button,textarea,select,article{font:inherit;color:inherit;border-radius:9px;padding:10px;background:#191c2c;border:1px solid #35384b}
+button{cursor:pointer;-webkit-app-region:no-drag;justify-content:center;font-weight:600}
+button:hover{background:#32314c}button:disabled{opacity:.55;cursor:default}
+header button,.line button{background:transparent;border:none;color:#c1b2ff;padding:6px;font-size:12px}
+header button{width:30px;font-size:18px;color:white}#exit:hover{background:#b53650}
+#mini,.line>:first-child:is(button),.line span+button,.line label+button{margin-left:auto}
+main{height:calc(100vh - 42px);overflow:auto;padding:10px 15px 15px;display:flex;flex-direction:column;gap:7px}
+main>*{flex:none}
+.line{font-weight:600;min-height:25px}
+video{width:100%;height:clamp(74px,20vh,170px);object-fit:contain;background:#090b12;border-radius:9px;display:block;margin:5px 0 9px}
+#read,#ask{width:100%;min-height:38px}
+#read{background:#25213d;border-color:#514580;color:#dcd4ff}
+#ask{background:#7250e9;border:0}#read:hover,#ask:hover{filter:brightness(1.15)}
+textarea{resize:vertical;height:clamp(66px,13vh,120px);min-height:54px;line-height:1.5}
+#status{color:#b5b9d4;font-size:12px;overflow-wrap:anywhere}
+article{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;min-height:90px;flex:1 0 90px;overflow:auto}
+dialog{background:#151825;color:white;border:1px solid #44475e;border-radius:14px;width:94%;max-height:85vh}
+dialog::backdrop{background:#080912cc}
+#sources button{width:100%;justify-content:start;text-align:left;overflow-wrap:anywhere;margin-top:6px}
+#stop{color:#ff9cad}#live.on{color:#78e6be}
+#settings{margin-left:auto}#mini{margin-left:0}input{display:block;width:100%;padding:10px;margin-top:6px}#save{background:#724ae8;color:white}#prefs p{line-height:1.5;color:#c7c6de}

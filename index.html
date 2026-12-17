@@ -1,0 +1,1564 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Study Sidekick — Your AI Study Companion</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ==========================
+       GLOBAL STYLES
+    ========================== */
+
+      :root {
+        --background: #f8f8fc;
+        --primary: #7047eb;
+        --primary-hover: #5934d3;
+        --text: #171625;
+        --muted: #737286;
+        --border: #e6e5ef;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--background);
+        color: var(--text);
+        font-family: "Inter", sans-serif;
+        overflow-x: hidden;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      button,
+      a {
+        cursor: pointer;
+        transition: 0.25s ease;
+      }
+
+      button {
+        border: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .container {
+        width: min(1200px, 92%);
+        margin: auto;
+      }
+
+      /* ==========================
+       NAVIGATION
+    ========================== */
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: rgba(248, 248, 252, 0.88);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .navbar {
+        height: 82px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: -0.9px;
+      }
+
+      .logo {
+        width: 39px;
+        height: 39px;
+        display: grid;
+        place-items: center;
+        color: white;
+        font-size: 27px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #9b7aff, #6236e8);
+        box-shadow: 0 5px 15px rgba(112, 71, 235, 0.25);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 36px;
+      }
+
+      .nav-links a {
+        color: #676579;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .nav-links a:hover {
+        color: var(--primary);
+      }
+
+      .nav-download {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 21px;
+        background: #191825;
+        color: white;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .nav-download:hover {
+        transform: translateY(-2px);
+        background: var(--primary);
+      }
+
+      /* ==========================
+       HERO SECTION
+    ========================== */
+
+      .hero {
+        position: relative;
+        text-align: center;
+        padding: 90px 20px 65px;
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        width: min(800px, 100%);
+        height: 450px;
+        left: 50%;
+        top: -40px;
+        transform: translateX(-50%);
+        background: radial-gradient(
+          ellipse,
+          rgba(133, 94, 255, 0.09),
+          transparent 70%
+        );
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      .announcement {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 9px 16px;
+        background: #eee9ff;
+        border: 1px solid #e3dbff;
+        border-radius: 100px;
+        color: #6c43e5;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 26px;
+      }
+
+      .announcement-dot {
+        width: 7px;
+        height: 7px;
+        background: #7951ef;
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px #ded4ff;
+      }
+
+      .hero h1 {
+        font-size: clamp(46px, 6vw, 84px);
+        line-height: 1.08;
+        letter-spacing: -5px;
+        font-weight: 800;
+        margin-bottom: 24px;
+      }
+
+      .hero h1 span {
+        background: linear-gradient(110deg, #6035df, #976aff);
+        background-clip: text;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .hero-description {
+        max-width: 630px;
+        margin: auto;
+        color: var(--muted);
+        font-size: 19px;
+        line-height: 1.75;
+        letter-spacing: -0.35px;
+      }
+
+      .hero-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 34px;
+        flex-wrap: wrap;
+      }
+
+      .primary-button,
+      .secondary-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 18px 27px;
+        border-radius: 14px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+
+      .primary-button {
+        background: var(--primary);
+        color: white;
+        box-shadow: 0 8px 25px rgba(112, 71, 235, 0.25);
+      }
+
+      .primary-button:hover {
+        background: var(--primary-hover);
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(112, 71, 235, 0.35);
+      }
+
+      .secondary-button {
+        background: white;
+        border: 1px solid #dedde9;
+      }
+
+      .secondary-button:hover {
+        transform: translateY(-3px);
+        border-color: #a68bff;
+        color: var(--primary);
+      }
+
+      .compatibility {
+        color: #8a899a;
+        margin-top: 18px;
+        font-size: 12px;
+      }
+
+      /* ==========================
+       INTERACTIVE DEMO STAGE
+    ========================== */
+
+      .demo-stage {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding: 35px 45px 42px;
+        border-radius: 30px;
+        background:
+          radial-gradient(ellipse at 75% 75%, #9978ee, transparent 60%),
+          linear-gradient(135deg, #1c1737, #483484, #37246c);
+        box-shadow: 0 30px 70px rgba(46, 25, 109, 0.19);
+        scroll-margin-top: 110px;
+      }
+
+      .demo-stage::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+          linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.045) 1px,
+            transparent 1px
+          );
+        background-size: 38px 38px;
+        z-index: -1;
+      }
+
+      .stage-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 28px;
+      }
+
+      .demo-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        color: white;
+      }
+
+      .live-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #76f3c2;
+        border-radius: 50%;
+        box-shadow: 0 0 12px #76f3c2;
+      }
+
+      .restart {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        padding: 9px 15px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 9px;
+        font-size: 13px;
+      }
+
+      .restart:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .demo-content {
+        display: grid;
+        grid-template-columns: 1.65fr 1fr;
+        align-items: center;
+        gap: 30px;
+      }
+
+      .quiz {
+        min-width: 0;
+        background: #fff;
+        color: #20233a;
+        padding: clamp(18px, 3vw, 32px);
+        border-radius: 20px;
+        box-shadow: 0 22px 54px #100a353b;
+      }
+      .quiz-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+        color: #62657b;
+      }
+      .quiz-row strong {
+        color: #6546cd;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-size: 11px;
+      }
+      .track {
+        margin: 16px 0 24px;
+        background: #eeeaf9;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      #meter {
+        height: 5px;
+        background: linear-gradient(90deg, #6543db, #b391ff);
+        transition: width 0.35s ease;
+      }
+      #prompt {
+        font-size: clamp(19px, 2vw, 23px);
+        letter-spacing: -0.025em;
+        line-height: 1.4;
+        margin-bottom: 22px;
+      }
+      #choices {
+        display: grid;
+        gap: 11px;
+        margin-bottom: 26px;
+      }
+      #choices button,
+      #choices details {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 13px;
+        text-align: left;
+        border-radius: 13px;
+        border: 1px solid #dfe1ec;
+        color: #373950;
+        background: #fff;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      #choices details {
+        display: block;
+      }
+      #choices summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      #choices p {
+        margin-top: 8px;
+      }
+      #choices b {
+        display: grid;
+        place-items: center;
+        flex: 0 0 32px;
+        height: 32px;
+        background: #f2f3f9;
+        border-radius: 9px;
+      }
+      #choices button:hover {
+        border-color: #ac98ef;
+        transform: translateY(-1px);
+      }
+      #choices [aria-pressed="true"] {
+        background: #f3efff;
+        border-color: #805bef;
+        color: #5034ab;
+      }
+      #choices [aria-pressed="true"] b,
+      #next {
+        background: #704ae0;
+        color: white;
+      }
+      .quiz-row button {
+        padding: 12px 16px;
+        border-radius: 10px;
+        background: #f0f1f8;
+        color: #464964;
+        font-weight: 600;
+      }
+      #demo button:disabled {
+        opacity: 0.48;
+        cursor: default;
+      }
+      #demo button,
+      #choices b {
+        transition:
+          background 0.2s,
+          border-color 0.2s,
+          transform 0.2s,
+          opacity 0.2s;
+      }
+      #demo button:focus-visible {
+        outline: 3px solid #ae97ff;
+        outline-offset: 2px;
+      }
+      #notes,
+      #answer {
+        white-space: pre-line;
+        max-height: 180px;
+        overflow: auto;
+      }
+      #answer.letter {
+        display: grid;
+        place-items: center;
+        background: #292344;
+        color: #cebcff;
+        font-size: 32px;
+        font-weight: 700;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #demo * {
+          transition: none !important;
+        }
+      }
+      .sidekick-window {
+        min-width: 0;
+        background: #10121d;
+        color: white;
+        padding: 21px;
+        border: 1px solid rgba(255, 255, 255, 0.19);
+        border-radius: 20px;
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4);
+      }
+
+      .window-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+
+      .window-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+
+      .window-logo {
+        display: grid;
+        place-items: center;
+        width: 27px;
+        height: 27px;
+        border-radius: 8px;
+        background: #7953f0;
+        font-size: 19px;
+      }
+
+      .demo-badge {
+        color: #b8a4ff;
+        background: #28213f;
+        padding: 6px 10px;
+        font-size: 10px;
+        font-weight: 600;
+        border-radius: 7px;
+        letter-spacing: 1px;
+      }
+
+      .read-button,
+      .ask-button {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border-radius: 11px;
+        padding: 14px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .read-button {
+        background: #292342;
+        color: #e6dcff;
+        border: 1px solid #58478a;
+      }
+
+      .read-button:hover {
+        background: #3c305f;
+        border-color: #9977ff;
+      }
+
+      .window-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: #e7e7f2;
+        font-size: 13px;
+        font-weight: 600;
+        margin: 17px 0 9px;
+      }
+
+      .window-label button {
+        background: transparent;
+        color: #b29aff;
+        font-size: 12px;
+      }
+
+      .notes-box,
+      .answer-box {
+        width: 100%;
+        background: #191c2b;
+        border: 1px solid #303449;
+        border-radius: 11px;
+        padding: 14px;
+        color: #e4e5f7;
+        font-size: 13px;
+        line-height: 1.65;
+        min-height: 85px;
+        overflow-wrap: anywhere;
+      }
+
+      .empty {
+        color: #858aa5;
+      }
+
+      #studyMode {
+        width: 100%;
+        margin: 13px 0;
+        padding: 13px;
+        background: #191c2b;
+        color: white;
+        border: 1px solid #303449;
+        border-radius: 11px;
+        font-size: 13px;
+        cursor: pointer;
+        outline: none;
+      }
+
+      #studyMode:focus {
+        border-color: #8564ff;
+      }
+
+      .ask-button {
+        color: white;
+        background: linear-gradient(135deg, #7149ed, #8963ff);
+      }
+
+      .ask-button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        filter: brightness(1.12);
+      }
+
+      .ask-button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      .demo-status {
+        margin-top: 13px;
+        color: #a6abc5;
+        font-size: 11px;
+        min-height: 15px;
+      }
+
+      .answer-box {
+        min-height: 95px;
+      }
+
+      .demo-caption {
+        text-align: center;
+        color: #ded8f7;
+        font-size: 13px;
+        margin-top: 28px;
+        line-height: 1.7;
+      }
+
+      /* ==========================
+       HOW IT WORKS
+    ========================== */
+
+      .features {
+        padding: 120px 0;
+        scroll-margin-top: 30px;
+      }
+
+      .section-heading {
+        text-align: center;
+        margin-bottom: 55px;
+      }
+
+      .section-eyebrow {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: var(--primary);
+        margin-bottom: 15px;
+      }
+
+      .section-heading h2 {
+        font-size: clamp(34px, 4vw, 52px);
+        font-weight: 800;
+        letter-spacing: -2.5px;
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+
+      .feature-card {
+        padding: 32px;
+        border: 1px solid #e5e4ee;
+        background: white;
+        border-radius: 22px;
+        transition: 0.3s ease;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 18px 40px rgba(50, 30, 110, 0.08);
+        border-color: #cfc0ff;
+      }
+
+      .feature-number {
+        width: 49px;
+        height: 49px;
+        display: grid;
+        place-items: center;
+        background: #eee9ff;
+        border-radius: 14px;
+        color: var(--primary);
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 25px;
+      }
+
+      .feature-card h3 {
+        font-size: 21px;
+        letter-spacing: -0.7px;
+        margin-bottom: 13px;
+      }
+
+      .feature-card p {
+        font-size: 15px;
+        color: var(--muted);
+        line-height: 1.75;
+      }
+
+      /* ==========================
+       BOTTOM CALL TO ACTION
+    ========================== */
+
+      .bottom-cta {
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+        background:
+          radial-gradient(ellipse at 50% 130%, #603dce, transparent 70%),
+          #171528;
+        color: white;
+        padding: 85px 25px;
+        border-radius: 28px;
+      }
+
+      .bottom-cta h2 {
+        font-size: clamp(36px, 5vw, 60px);
+        letter-spacing: -2.5px;
+        margin-bottom: 18px;
+      }
+
+      .bottom-cta p {
+        color: #c6c2da;
+        line-height: 1.7;
+        font-size: 17px;
+        margin-bottom: 30px;
+      }
+
+      .bottom-cta .primary-button {
+        background: white;
+        color: #242035;
+      }
+
+      .bottom-cta .primary-button:hover {
+        background: #eae3ff;
+      }
+
+      /* ==========================
+       FOOTER
+    ========================== */
+
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 25px;
+        padding: 40px 0;
+        flex-wrap: wrap;
+        color: #828194;
+        font-size: 13px;
+      }
+
+      .footer-info {
+        max-width: 550px;
+        line-height: 1.7;
+      }
+
+      /* ==========================
+       ANIMATIONS
+    ========================== */
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .hero {
+        animation: fadeUp 0.7s ease both;
+      }
+
+      .demo-stage {
+        animation: fadeUp 0.8s 0.15s ease both;
+      }
+
+      @keyframes highlight {
+        0% {
+          border-color: #997aff;
+          box-shadow: 0 0 20px rgba(134, 94, 255, 0.25);
+        }
+
+        100% {
+          border-color: #303449;
+          box-shadow: none;
+        }
+      }
+
+      .highlight {
+        animation: highlight 1.2s ease;
+      }
+
+      /* ==========================
+       RESPONSIVE DESIGN
+    ========================== */
+
+      @media (max-width: 950px) {
+        .demo-content {
+          grid-template-columns: 1fr;
+        }
+
+        .sidekick-window {
+          width: 100%;
+        }
+
+        .feature-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero h1 {
+          letter-spacing: -3px;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .navbar {
+          height: 70px;
+        }
+
+        .nav-links {
+          display: none;
+        }
+
+        .brand {
+          font-size: 17px;
+        }
+
+        .logo {
+          width: 32px;
+          height: 32px;
+          font-size: 22px;
+        }
+
+        .nav-download {
+          font-size: 12px;
+          padding: 11px 14px;
+        }
+
+        .hero {
+          padding: 65px 5px 45px;
+        }
+
+        .hero h1 {
+          font-size: 47px;
+          letter-spacing: -2.8px;
+        }
+
+        .hero-description {
+          font-size: 16px;
+        }
+
+        .hero-actions {
+          flex-direction: column;
+        }
+
+        .primary-button,
+        .secondary-button {
+          width: 100%;
+          max-width: 320px;
+        }
+
+        .demo-stage {
+          padding: 20px 13px;
+          border-radius: 20px;
+        }
+
+        .demo-content {
+          gap: 18px;
+        }
+
+        .stage-header {
+          margin-bottom: 18px;
+        }
+
+        .demo-label {
+          font-size: 10px;
+        }
+
+        .sidekick-window {
+          padding: 16px;
+        }
+
+        .features {
+          padding: 75px 0;
+        }
+
+        .bottom-cta {
+          padding: 60px 20px;
+        }
+
+        footer {
+          flex-direction: column;
+          text-align: center;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+
+      #choices button.right {
+        --tone: #087849;
+        --light: #e8fbef;
+        --edge: #26b879;
+      }
+      #choices button.wrong {
+        --tone: #b42335;
+        --light: #fff0f1;
+        --edge: #ed5364;
+      }
+      #choices button:is(.right, .wrong) {
+        background: var(--light);
+        color: var(--tone);
+        border-color: var(--edge);
+        box-shadow:
+          0 0 0 2px var(--light),
+          0 4px 15px var(--light);
+      }
+      #choices button:is(.right, .wrong) b {
+        background: var(--tone);
+        color: white;
+      }
+      #choices button:is(.right, .wrong)::after {
+        margin-left: auto;
+        font-size: 20px;
+        font-weight: 700;
+        content: "✓";
+      }
+      #choices button.wrong::after {
+        content: "✕";
+      }
+
+      #feedback:not(:empty) {
+        display: block;
+        margin: -10px 0 16px;
+        font-size: 14px;
+        line-height: 1.5;
+        font-weight: 600;
+        color: #6041b1;
+      }
+      #feedback[data-state="wrong"] {
+        color: #b42335;
+      }
+      #feedback[data-state="right"] {
+        color: #087849;
+      }
+      #demo #choices button:disabled {
+        opacity: 1;
+        cursor: default;
+      }
+      #choices button.wrong {
+        animation: shake 0.38s ease-in-out;
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          translate: 0;
+        }
+        20%,
+        60% {
+          translate: -7px;
+        }
+        40%,
+        80% {
+          translate: 7px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #choices button.wrong {
+          animation: none;
+        }
+      }
+      #askSidekick.required {
+        box-shadow: 0 0 0 3px #c5acff;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- NAVIGATION -->
+
+    <header>
+      <div class="container navbar">
+        <a href="#" class="brand">
+          <div class="logo">✦</div>
+          Study Sidekick
+        </a>
+
+        <nav class="nav-links">
+          <a href="#demo">Interactive demo</a>
+          <a href="#features">How it works</a>
+        </nav>
+
+        <a class="nav-download" href="./Study-Sidekick-Setup.exe" download>
+          Download today
+          <span>↓</span>
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <!-- HERO -->
+
+      <section class="hero container">
+        <div class="announcement">
+          <span class="announcement-dot"></span>
+          Available for Windows
+        </div>
+
+        <h1>
+          Keep your place.
+          <br />
+          <span>Get unstuck.</span>
+        </h1>
+
+        <p class="hero-description">
+          Turn lessons into clear explanations, helpful hints and practice
+          questions. Your personal AI study companion stays right beside your
+          work.
+        </p>
+
+        <div class="hero-actions">
+          <a href="./Study-Sidekick-Setup.exe" class="primary-button" download>
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M0 0h9v9H0z" />
+              <path d="M11 0h9v9h-9z" />
+              <path d="M0 11h9v9H0z" />
+              <path d="M11 11h9v9h-9z" />
+            </svg>
+
+            Download for Windows
+          </a>
+
+          <a href="#demo" class="secondary-button">
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M10 8l6 4-6 4z" />
+            </svg>
+
+            Try interactive demo
+          </a>
+        </div>
+
+        <p class="compatibility">
+          Windows 10 / 11 · 64-bit · Unsigned installer
+        </p>
+      </section>
+
+      <!-- INTERACTIVE DEMO -->
+
+      <section class="container demo-stage" id="demo">
+        <div class="stage-header">
+          <div class="demo-label">
+            <span class="live-dot"></span>
+            INTERACTIVE DEMO
+          </div>
+
+          <button class="restart" id="restart">↻ &nbsp; Restart</button>
+        </div>
+
+        <div class="demo-content">
+          <section class="quiz" aria-label="Moon phases quiz">
+            <div class="quiz-row">
+              <strong>Earth science</strong><span id="counter"></span>
+            </div>
+            <div class="track"><div id="meter"></div></div>
+            <h2 id="prompt" tabindex="-1" aria-live="polite"></h2>
+            <div id="choices"></div>
+            <span id="feedback" role="status"></span>
+            <div class="quiz-row">
+              <button id="previous">← Previous</button
+              ><button id="next">Next →</button>
+            </div>
+          </section>
+          <!-- SIDEKICK APPLICATION MOCKUP -->
+
+          <div class="sidekick-window">
+            <div class="window-header">
+              <div class="window-brand">
+                <div class="window-logo">✦</div>
+                Study Sidekick
+              </div>
+
+              <div class="demo-badge">DEMO</div>
+            </div>
+
+            <button class="read-button" id="readFrame">
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="1.8"
+                fill="none"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M12 17v4" />
+                <path d="M7 21h10" />
+              </svg>
+
+              Read current frame
+            </button>
+
+            <div class="window-label">
+              <span>Notes</span>
+
+              <button id="clearNotes">Clear</button>
+            </div>
+
+            <div class="notes-box empty" id="notes" aria-live="polite">
+              Read a frame to capture the question.
+            </div>
+
+            <select id="studyMode" aria-label="Study mode">
+              <option value="explain">Explain simply</option>
+
+              <option value="multiple">Multiple choice</option>
+              <option value="hints">Give me a hint</option>
+
+              <option value="quiz">Create practice questions</option>
+
+              <option value="steps">Step-by-step explanation</option>
+            </select>
+
+            <button class="ask-button" id="askSidekick" disabled>
+              ✦ &nbsp; Ask Sidekick →
+            </button>
+
+            <div class="demo-status" id="demoStatus" role="status">
+              Ready when you are.
+            </div>
+
+            <div class="window-label">
+              <span>Answer</span>
+
+              <button id="copyAnswer">Copy</button>
+            </div>
+
+            <div class="answer-box empty" id="answer" aria-live="polite">
+              Your explanation will appear here.
+            </div>
+          </div>
+        </div>
+
+        <p class="demo-caption">
+          Try it yourself. Read a frame, choose a study mode and ask Sidekick.
+          This interactive preview uses sample answers and requires no screen
+          sharing.
+        </p>
+      </section>
+
+      <!-- HOW IT WORKS -->
+
+      <section class="container features" id="features">
+        <div class="section-heading">
+          <div class="section-eyebrow">HOW IT WORKS</div>
+
+          <h2>Three steps to understanding.</h2>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-number">01</div>
+
+            <h3>Share your lesson.</h3>
+
+            <p>
+              Choose a screen or application window you have permission to
+              share. Keep Sidekick beside your learning material.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-number">02</div>
+
+            <h3>Read the frame.</h3>
+
+            <p>
+              Extract visible text into your notes with one click. Review and
+              edit the material before asking for an explanation.
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-number">03</div>
+
+            <h3>Ask Sidekick.</h3>
+
+            <p>
+              Get simplified explanations, helpful hints, step-by-step guidance
+              or practice questions based on your material.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM CTA -->
+
+      <section class="container bottom-cta" id="download">
+        <h2>Start learning today.</h2>
+
+        <p>Bring your personal study companion to your desktop.</p>
+
+        <a href="./Study-Sidekick-Setup.exe" class="primary-button" download>
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M0 0h9v9H0z" />
+            <path d="M11 0h9v9h-9z" />
+            <path d="M0 11h9v9H0z" />
+            <path d="M11 11h9v9h-9z" />
+          </svg>
+
+          Download for Windows
+        </a>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="container">
+      <div class="brand">
+        <div class="logo">✦</div>
+        Study Sidekick
+      </div>
+
+      <div class="footer-info">
+        English text recognition runs locally. AI explanations require your own
+        OpenAI API key. API usage charges may apply.
+      </div>
+
+      <span> © 2026 Study Sidekick </span>
+    </footer>
+
+    <script>
+      const data = [
+        [
+          "Which phase shows the entire Earth-facing side of the Moon illuminated?",
+          "New moon|First quarter|Full moon|Waxing crescent",
+          2,
+          "Imagine looking up at a completely bright disk.",
+          "During a full moon, the Moon is opposite the Sun in our sky. We see its entire sunlit half.",
+        ],
+        [
+          "Why does the Moon appear to change shape throughout the month?",
+          "We see different portions of its sunlit half.|Earth’s shadow moves across it each night.|The Sun changes brightness.|The Moon produces varying amounts of light.",
+          0,
+          "Think about viewing a ball lit by a lamp from different angles.",
+          "As the Moon orbits Earth, our view of its sunlit half changes. Earth’s shadow causes lunar eclipses.",
+        ],
+        [
+          "A student sees a thin crescent. Each evening, the bright part grows larger. Which phase is the student observing?",
+          "Waning crescent|Waning gibbous|Waxing gibbous|Waxing crescent",
+          3,
+          "Waxing means growing. Gibbous means more than half lit.",
+          "The lit portion is growing, so it is waxing. A thin slice is a crescent.",
+        ],
+        [
+          "Tonight is a full moon. Which phase should you expect in about one week?",
+          "First quarter|Third quarter|New moon|Waxing gibbous",
+          1,
+          "A week is about a quarter of the 29.5-day cycle.",
+          "The main phases go from new moon to first quarter, full moon, then third quarter. Each step takes about a week.",
+        ],
+      ];
+      const $ = (id) => document.getElementById(id);
+
+      const practice = [
+        "What phase would you see if the moon’s sunlit side faced away from Earth?",
+        "How could you model the phases using a lamp and a ball?",
+        "What would you call a crescent that gets smaller each night?",
+        "Which phase comes about a week after third quarter?",
+      ];
+      const letters = "ABCD";
+      let index = 0,
+        picks = [];
+      function reveal(node) {
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+          node.animate(
+            [
+              { opacity: 0, transform: "translateY(7px)" },
+              { opacity: 1, transform: "translateY(0)" },
+            ],
+            { duration: 260, easing: "ease-out" },
+          );
+      }
+      function clearAnswer() {
+        $("answer").className = "answer-box empty";
+        $("answer").textContent = "Your answer will appear here.";
+        $("copyAnswer").disabled = true;
+        $("demoStatus").textContent = $("askSidekick").disabled
+          ? "Ready when you are."
+          : "Question captured.";
+      }
+      function clearNotes() {
+        $("notes").className = "notes-box empty";
+        $("notes").textContent = "Read a frame to capture the question.";
+        $("askSidekick").disabled = true;
+        clearAnswer();
+      }
+
+      let audioContext, activeGain;
+      function playFeedback(correct) {
+        try {
+          const Context = window.AudioContext || window.webkitAudioContext;
+          if (!Context) return;
+          audioContext ??= new Context();
+          const ctx = audioContext,
+            now = ctx.currentTime;
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          if (activeGain) activeGain.gain.setTargetAtTime(0, now, 0.006);
+          const bus = ctx.createGain();
+          activeGain = bus;
+          bus.connect(ctx.destination);
+          function tone(
+            type,
+            frequency,
+            endFrequency,
+            delay,
+            duration,
+            volume,
+          ) {
+            const wave = ctx.createOscillator(),
+              envelope = ctx.createGain(),
+              start = now + delay;
+            wave.type = type;
+            wave.frequency.setValueAtTime(frequency, start);
+            wave.frequency.exponentialRampToValueAtTime(
+              endFrequency,
+              start + duration,
+            );
+            envelope.gain.setValueAtTime(0, start);
+            envelope.gain.linearRampToValueAtTime(volume, start + 0.012);
+            envelope.gain.exponentialRampToValueAtTime(
+              0.0001,
+              start + duration,
+            );
+            wave.connect(envelope).connect(bus);
+            wave.start(start);
+            wave.stop(start + duration);
+          }
+          if (correct) {
+            tone("sine", 659, 659, 0, 0.36, 0.16);
+            tone("sine", 988, 988, 0.105, 0.55, 0.15);
+          } else {
+            tone("sawtooth", 154, 95, 0, 0.31, 0.085);
+            tone("triangle", 116, 72, 0.055, 0.3, 0.13);
+          }
+        } catch (error) {
+          console.warn("Audio unavailable", error);
+        }
+      }
+
+      let phase = "select",
+        advanceTimer;
+      function updateSelection() {
+        const pick = picks[index],
+          locked = phase === "wrong" || phase === "right";
+        Array.from($("choices").children).forEach((button, i) => {
+          button.setAttribute("aria-pressed", i === pick);
+          button.classList.toggle("right", i === pick && phase === "right");
+          button.classList.toggle("wrong", i === pick && phase === "wrong");
+          button.disabled = locked;
+        });
+        $("feedback").dataset.state = phase;
+        $("feedback").textContent =
+          {
+            wrong: "Wrong answer. Ask Sidekick for help to try again.",
+            right: "Correct!",
+            retry: "Sidekick’s answer is ready. Choose again.",
+          }[phase] || "";
+        $("askSidekick").classList.toggle("required", phase === "wrong");
+        $("next").disabled = locked || pick === undefined;
+        $("previous").disabled = locked || index === 0;
+      }
+      function render() {
+        phase = "select";
+        $("askSidekick").classList.remove("required");
+        $("feedback").textContent = "";
+        clearNotes();
+        const done = index === data.length;
+        $("choices").replaceChildren();
+        $("counter").textContent = done
+          ? "Complete"
+          : "Question " + (index + 1) + " of " + data.length;
+        $("meter").style.width =
+          Math.min(100, (100 * (index + 1)) / data.length) + "%";
+        $("previous").disabled = done || index === 0;
+        $("next").disabled = false;
+        $("next").textContent = done
+          ? "Try again"
+          : index === data.length - 1
+            ? "Submit quiz"
+            : "Next →";
+        $("readFrame").disabled = done;
+        if (done) {
+          const score = data.filter((item, i) => item[2] === picks[i]).length;
+          $("prompt").textContent =
+            "Quiz complete · " + score + " of " + data.length + " correct";
+          data.forEach(([question, options, key, hint, why], i) => {
+            const details = document.createElement("details");
+            const choices = options.split("|");
+            details.innerHTML =
+              "<summary>Question " +
+              (i + 1) +
+              " · " +
+              (key === picks[i] ? "Correct" : "Incorrect") +
+              "</summary><p>" +
+              question +
+              "</p><p>Your choice — " +
+              choices[picks[i]] +
+              "</p><p>Correct answer — " +
+              letters[key] +
+              ". " +
+              choices[key] +
+              "</p><p>" +
+              why +
+              "</p>";
+            $("choices").append(details);
+          });
+        } else {
+          const [question, options] = data[index];
+          $("prompt").textContent = question;
+          options.split("|").forEach((choice, i) => {
+            const button = document.createElement("button");
+            button.innerHTML =
+              "<b>" + letters[i] + "</b><span>" + choice + "</span>";
+            button.onclick = () => {
+              picks[index] = i;
+              phase = "select";
+              updateSelection();
+            };
+            $("choices").append(button);
+          });
+          updateSelection();
+        }
+        reveal($("choices"));
+        reveal($("prompt"));
+      }
+      $("restart").onclick = () => {
+        clearTimeout(advanceTimer);
+        index = 0;
+        picks = [];
+        $("studyMode").selectedIndex = 0;
+        render();
+      };
+      $("previous").onclick = () => {
+        index--;
+        render();
+      };
+      $("next").onclick = () => {
+        if (index === data.length) return $("restart").click();
+
+        if (phase !== "select" || picks[index] === undefined) return;
+        const correct = picks[index] === data[index][2];
+        phase = correct ? "right" : "wrong";
+        updateSelection();
+        playFeedback(correct);
+        if (!correct) {
+          $("studyMode").value = "multiple";
+          $("readFrame").click();
+          $("demoStatus").textContent =
+            "Ask Sidekick to unlock another attempt.";
+          $("askSidekick").focus({ preventScroll: true });
+          return;
+        }
+        advanceTimer = setTimeout(() => {
+          index++;
+          render();
+        }, 650);
+      };
+      $("readFrame").onclick = () => {
+        const [question, options] = data[index];
+        $("notes").className = "notes-box";
+        $("notes").textContent = [
+          question,
+          ...options.split("|").map((choice, i) => letters[i] + ". " + choice),
+        ].join("\n");
+        $("notes").scrollTop = 0;
+        $("askSidekick").disabled = false;
+        clearAnswer();
+        reveal($("notes"));
+      };
+      $("studyMode").onchange = clearAnswer;
+      $("clearNotes").onclick = clearNotes;
+      $("askSidekick").onclick = () => {
+        const [, options, key, hint, why] = data[index];
+        const mode = $("studyMode").value;
+        const responses = {
+          multiple: letters[key],
+          explain: why,
+          hints: hint,
+          quiz: practice[index],
+          steps: [
+            "1. " + hint,
+            "2. " + why,
+            "3. Choose " + letters[key] + ". " + options.split("|")[key],
+          ].join("\n"),
+        };
+        $("answer").className =
+          "answer-box" + (mode === "multiple" ? " letter" : "");
+        $("answer").textContent = responses[mode];
+        $("answer").scrollTop = 0;
+        $("copyAnswer").disabled = false;
+        $("demoStatus").textContent = "Answer ready.";
+        reveal($("answer"));
+        if (phase === "wrong") {
+          phase = "retry";
+          picks[index] = undefined;
+          updateSelection();
+          $("demoStatus").textContent =
+            "Choose an answer in the quiz to try again.";
+        }
+      };
+      $("copyAnswer").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText($("answer").textContent);
+          $("demoStatus").textContent = "Copied.";
+        } catch {
+          $("demoStatus").textContent =
+            "Select the answer and copy it manually.";
+        }
+      };
+      render();
+    </script>
+  </body>
+</html>
