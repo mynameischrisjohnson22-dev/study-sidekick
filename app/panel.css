@@ -39,3 +39,42 @@ body{margin:0;display:flex;flex-direction:column;height:100vh}header{flex:none}m
 #upgrade{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:9px 14px;background:#22203c;border-bottom:1px solid #453878;color:#e4dcff;font-size:12px}
 #restartUpdate{background:#714de9;flex:none;padding:8px 10px}
 #prefs hr{border:0;border-top:1px solid #38364f;margin:18px 0}
+
+/* Appearance */
+:root{color-scheme:dark;background:#10121d}
+#prefs{overflow:auto;padding:18px;box-shadow:0 16px 50px #08091835}
+#prefs p{margin:8px 0 12px}
+#prefs hr{margin:15px 0}
+#prefs #back{margin-top:14px;width:100%;background:#6540d6;color:white;border:0}
+#prefs #back:hover{background:#5634be}
+.themes{display:flex;gap:4px;padding:4px;border:1px solid #383d54;background:#0f111c;border-radius:12px;margin-top:10px}
+.themes button{flex:1;padding:8px;color:#c1c5db;background:none;border:1px solid transparent}
+.themes svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.themes button:hover{background:#22263b}
+.themes button[aria-pressed=true]{background:#342952;color:#efeaff;border-color:#71629f}
+:focus-visible{outline:2px solid #9c84ff;outline-offset:2px}
+[data-theme=light],[data-theme=light] body{color-scheme:light;color:#202238;background:#f6f7fc}
+[data-theme=light] header{background:white;border-color:#dde0ec}
+[data-theme=light] b{color:#6940dc}
+[data-theme=light] :is(button,textarea,select,article,dialog){background:#fff;color:#202238;border-color:#d5d9e7}
+[data-theme=light] dialog::backdrop{background:#19204355}
+[data-theme=light] :is(header,.line) button{background:transparent;color:#5633ba}
+[data-theme=light] header button{color:#34394f}
+[data-theme=light] button:enabled:hover{background:#ece8ff}
+[data-theme=light] #exit:hover{color:white;background:#b53650}
+[data-theme=light] #live.on{color:#006946}
+[data-theme=light] #stop{color:#af2042}
+[data-theme=light] #read{background:#eeeaff;border-color:#d4c9ff;color:#4926a6;filter:none}
+[data-theme=light] #read:enabled:hover{background:#e1daff}
+[data-theme=light] :is(#ask,#restartUpdate){background:#6340d8;color:white;border:0;filter:none}
+[data-theme=light] :is(#ask,#restartUpdate):enabled:hover{background:#512bbb}
+[data-theme=light] :is(#status,small,#prefs p){color:#505772}
+[data-theme=light] textarea::placeholder{color:#68708a}
+[data-theme=light] video{background:#e5e7f2}
+[data-theme=light] #prefs hr{border-color:#e2e4ef}
+[data-theme=light] #upgrade{background:#eeeaff;color:#482593;border-color:#d4c9ff}
+[data-theme=light] .themes{background:#f2f3fa;border-color:#e0e2ed}
+[data-theme=light] .themes button{background:transparent;border-color:transparent;color:#535a74}
+[data-theme=light] .themes button[aria-pressed=true]{color:#502abc;border-color:#cfc4fa;background:white;box-shadow:0 2px 4px #32226713}
+[data-theme=light] #answer .choice-badge{box-shadow:0 4px 12px #48358d26}
+[data-theme=light] :focus-visible{outline-color:#6640d9}
