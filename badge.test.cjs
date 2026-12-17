@@ -1,7 +1,7 @@
 const fs=require('node:fs'),test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm')
 test('Default mode, answer badge, copying, clearing and hints',async()=>{
  const html=fs.readFileSync('app/panel.html','utf8')
- assert.match(html,/value="multiple_choice" selected/)
+ assert.match(html,/id="mode" value="multiple_choice" role="combobox"/)
  const nodes={}
  function el(){return {value:'',textContent:'',classList:{toggle(){},add(){},remove(){}},addEventListener(k,f){this[k]=f},setAttribute(){},replaceChildren(){this.children=[]},append(x){this.children.push(x)},scrollIntoView(){},focus(){}}}
  const getElementById=id=>nodes[id]??=el()

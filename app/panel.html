@@ -8,9 +8,14 @@
 <section><div class="line"><span id="live">Screen preview</span><button id="share">Share screen</button><button id="stop" hidden>Stop</button></div>
 <video muted playsinline hidden></video>
 <button id="read" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg> Read current frame</button></section>
-<div class="line"><label for="notes">Notes</label><button id="clear">Clear</button></div>
-<textarea id="notes" maxlength="6000" placeholder="Read a frame or type a question…"></textarea>
-<select id="mode" aria-label="Study mode"><option value="explain">Explain simply</option><option value="hints">Give hints</option><option value="steps">Step by step</option><option value="quiz">Practice questions</option><option value="multiple_choice" selected>Multiple choice</option></select>
+<div class="noteCard">
+<div class="noteTop"><label for="notes"><svg viewBox="0 0 24 24"><path d="M5 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v13l-5 5H7a2 2 0 0 1-2-2zM14 22v-5h5M9 8h6M9 12h4"/></svg>Notes</label>
+<small id="counter">0 / 6,000</small><button id="clear" title="Clear notes">Clear</button></div>
+<textarea spellcheck="false" id="notes" maxlength="6000" placeholder="Read a frame or type a question…"></textarea>
+</div>
+<button type="button" id="mode" value="multiple_choice" role="combobox" aria-haspopup="listbox" aria-controls="modes" aria-expanded="false" aria-label="Study mode">
+<span id="modeTitle"></span><svg class="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+<div id="modes" hidden role="listbox" aria-label="Study mode"></div>
 <small>Ask sends Notes to Sidekick and OpenAI. Remove private information first.</small><button id="ask">✦ &nbsp; Ask Sidekick &nbsp; →</button>
 <div role="status" id="status">Choose a window or screen to begin.</div>
 <div class="line">Answer<button id="copy" disabled>Copy</button></div>
@@ -23,4 +28,4 @@
 <button type="button" data-appearance="light"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Light</button>
 <button type="button" data-appearance="dark"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>Dark</button>
 </div>
-<small id="themeWarning" role="status" hidden>Theme changed for this session only.</small><hr><strong>App updates</strong><p id="releaseState" aria-live="polite"></p><button id="checkUpdate">Check for updates</button><hr><strong>Hosted AI</strong><p>No personal API key required. Reading a frame happens on this PC. Ask sends your notes, mode and a random installation ID to Sidekick. Notes go to OpenAI for an answer. Usage limits apply.</p><button id="forget">Remove old personal key</button><button id="back">Close</button></dialog><script src="panel.js"></script></body></html>
+<small id="themeWarning" role="status" hidden>Theme changed for this session only.</small><hr><strong>App updates</strong><p id="releaseState" aria-live="polite"></p><button id="checkUpdate">Check for updates</button><button id="back">Close</button></dialog><script src="panel.js"></script><script src="panel.controls.js"></script></body></html>

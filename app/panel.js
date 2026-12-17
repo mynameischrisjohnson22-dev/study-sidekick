@@ -62,11 +62,11 @@ $('read').onclick=()=>run(async()=>{
   if(!text)throw Error('No readable text found. Try a clearer frame.')
   const next=notes.value?notes.value+'\n\n'+text:text
   if(next.length>6000)throw Error('Notes would exceed 6,000 characters. Shorten them first.')
-  clearAnswer();notes.value=next
+  clearAnswer();notes.value=next;notes.dispatchEvent(new Event("input"))
   notes.scrollTop=notes.scrollHeight
   say('Text added. Review your notes, then ask.')
 })
-$('clear').onclick=()=>{notes.value='';clearAnswer();notes.focus()}
+$('clear').onclick=()=>{notes.value='';notes.dispatchEvent(new Event('input'));notes.focus()}
 function formatChoice(raw){
   if(typeof raw!=='string')return {}
   const value=raw.trim().toUpperCase()
@@ -127,7 +127,6 @@ $('mode').value='multiple_choice'
 update()
 $('settings').onclick=()=>$('prefs').showModal()
 $('back').onclick=()=>$('prefs').close()
-$('forget').onclick=async()=>{await api.forget();$('prefs').close();say('Old personal key removed from this app.')}
 
 if(api.updates){
   const showUpdate=s=>{
