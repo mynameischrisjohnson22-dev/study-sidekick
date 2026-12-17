@@ -100,7 +100,7 @@ class Setup {
    Text("Step","03   /   COMPLETE");
    Text("Headline",preview?"Preview complete":"Sidekick is ready");
    Text("Intro",preview?"This is the final screen. No changes were made.":"Open Study Sidekick from your desktop or Start menu.");
-   Text("Info",preview?"":"Use Settings to add your OpenAI API key for explanations.");
+   Text("Info",preview?"":"Ask sends notes to Sidekick and OpenAI. No personal key required.");
    Btn("Action").Content=preview?"Exit preview":"Open Sidekick  →";
    Btn("Cancel").Content="Close";
   };

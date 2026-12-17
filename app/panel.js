@@ -61,40 +61,66 @@ $('read').onclick=()=>run(async()=>{
   const text=(await api.read(c.toDataURL('image/jpeg',.9)))?.trim()
   if(!text)throw Error('No readable text found. Try a clearer frame.')
   const next=notes.value?notes.value+'\n\n'+text:text
-  if(next.length>18000)throw Error('Notes would exceed 18,000 characters. Shorten them first.')
-  notes.value=next
+  if(next.length>6000)throw Error('Notes would exceed 6,000 characters. Shorten them first.')
+  clearAnswer();notes.value=next
   notes.scrollTop=notes.scrollHeight
   say('Text added. Review your notes, then ask.')
 })
-$('clear').onclick=()=>{notes.value='';notes.focus()}
+$('clear').onclick=()=>{notes.value='';clearAnswer();notes.focus()}
+function formatChoice(raw){
+  const text=raw.replace(/\*\*|__|`/g,'').trim()
+  const match=text.match(/^(?:(?:the\s+)?(?:best[- ]supported (?:choice|answer|option)|correct (?:answer|option|choice)|answer|choice|option|label)(?:\s+is)?\s*[:=\-]?\s*(?:(?:option|choice)\s+)?)?[([]?([A-Z]|\d{1,4})(?:[.)\]:]|\s*[-–—]|(?=\n|$))\s*(?:[-–—]\s*)?([\s\S]*)$/i)
+  if(!match||/^\s*(?:and\b|or\b|[,/&])/i.test(match[2]))return {text}
+  return {label:match[1].toUpperCase(),text:match[2].trim()}
+}
+let copied='',revision=0
+const answer=$('answer')
+function clearAnswer(){
+  revision++
+  copied=''
+  answer.textContent='Your answer will appear here.'
+  answer.classList.remove('choice-result')
+  $('copy').disabled=true
+}
+notes.addEventListener('input',clearAnswer)
+$('mode').addEventListener('change',clearAnswer)
 $('ask').onclick=()=>run(async()=>{
-  const text=notes.value.trim()
+  const text=notes.value.trim(),mode=$('mode').value
+  clearAnswer()
+  const request=revision
   if(!text)throw Error('Add notes first.')
   say('Asking Sidekick…')
-  const result=await api.ask(text,$('mode').value)
+  const result=await api.ask(text,mode)
+  if(request!==revision)return say('Notes or mode changed. Ask again.')
   if(!result)throw Error('No explanation returned.')
-  $('answer').textContent=result
-  $('answer').scrollTop=0
+  const choice=mode==='multiple_choice'?(typeof result==="string"?formatChoice(result):result):{text:result}
+  answer.replaceChildren()
+  if(choice.label){
+    const badge=document.createElement('strong')
+    badge.className='choice-badge'
+    badge.textContent=choice.label
+    if(choice.label.length>1)badge.setAttribute("data-wide","")
+    badge.setAttribute('aria-label','Answer '+choice.label)
+    answer.classList.add('choice-result')
+    answer.append(badge)
+  }
+  if(choice.text){
+    const detail=document.createElement('div')
+    detail.textContent=choice.text
+    answer.append(detail)
+  }
+  copied=[choice.label,choice.text].filter(Boolean).join('\n')
+  answer.scrollTop=0
   $('copy').disabled=false
   say('Answer ready.')
-  $('answer').scrollIntoView({block:'nearest'})
+  answer.scrollIntoView({block:'nearest'})
 })
 $('copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText($('answer').textContent);say('Copied.')}
+  try{await navigator.clipboard.writeText(copied);say('Copied.')}
   catch{say('Select the answer and press Ctrl+C.')}
 }
 notes.onkeydown=e=>{if(e.ctrlKey&&e.key==='Enter')$('ask').click()}
 update()
-$('settings').onclick=async()=>{
-  $('saved').textContent=await api.key()?'Saved on this Windows account.':'No saved key.'
-  $('prefs').showModal()
-}
+$('settings').onclick=()=>$('prefs').showModal()
 $('back').onclick=()=>$('prefs').close()
-$('prefs').onclose=()=>{$('secret').value=''}
-$('save').onclick=async()=>{
-  const value=$('secret').value.trim()
-  if(!value.startsWith('sk-'))return $('saved').textContent='Enter a valid API key.'
-  try{await api.key(value);$('prefs').close();say('Key saved securely on this PC.')}
-  catch{$('saved').textContent='Could not save key.'}
-}
-$('forget').onclick=async()=>{await api.key('');$('prefs').close();say('Saved key removed.')}
+$('forget').onclick=async()=>{await api.forget();$('prefs').close();say('Old personal key removed from this app.')}

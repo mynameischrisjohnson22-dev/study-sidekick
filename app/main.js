@@ -1,7 +1,8 @@
 const {app,BrowserWindow,ipcMain,desktopCapturer,session}=require('electron')
 const path=require('node:path')
 const fs=require('node:fs')
-const {safeStorage}=require('electron')
+const hosted=require('./hosted.cjs')
+const service=require('./service.json')
 const engine=require('./engine')
 app.setAppUserModelId('StudySidekick.Desktop')
 let panel, chosen
@@ -33,17 +34,10 @@ app.whenReady().then(()=>{
   ipcMain.on('minimize',()=>panel.minimize())
   ipcMain.on('close',()=>panel.close())
   const file=path.join(app.getPath('userData'),'key.dat')
-  ipcMain.handle('key',(_,value)=>{
-    if(value==='') fs.rmSync(file,{force:true})
-    else if(value){
-      if(!safeStorage.isEncryptionAvailable())throw Error('Windows encryption unavailable.')
-      fs.writeFileSync(file,safeStorage.encryptString(value))
-    }
-    return fs.existsSync(file)
-  })
+  ipcMain.handle('forget',()=>fs.rmSync(file,{force:true}))
   ipcMain.handle('api',async(_,name,body)=>{
     if(name==='ocr')return engine.read(body.image)
-    if(name==='explain')return engine.ask(fs.existsSync(file)?safeStorage.decryptString(fs.readFileSync(file)):process.env.OPENAI_API_KEY,body)
+    if(name==='explain')return hosted.ask(service.url,app.getPath('userData'),body)
   })
   panel.loadFile('panel.html')
 })

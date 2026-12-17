@@ -24,3 +24,11 @@ dialog::backdrop{background:#080912cc}
 #sources button{width:100%;justify-content:start;text-align:left;overflow-wrap:anywhere;margin-top:6px}
 #stop{color:#ff9cad}#live.on{color:#78e6be}
 #settings{margin-left:auto}#mini{margin-left:0}input{display:block;width:100%;padding:10px;margin-top:6px}#save{background:#724ae8;color:white}#prefs p{line-height:1.5;color:#c7c6de}
+
+#answer.choice-result{display:flex;flex-direction:column;align-items:stretch;gap:14px;min-height:196px;padding:16px;overflow-wrap:anywhere}
+#answer .choice-badge{display:grid;place-items:center;align-self:center;min-width:88px;min-height:82px;flex:none;padding:8px 18px;font:800 56px/1 "Segoe UI",sans-serif;letter-spacing:-1px;color:white;text-shadow:0 1px 2px #39239b66;background:linear-gradient(130deg,#916eff,#6236df);box-shadow:0 5px 14px #07051850;border-radius:18px;border:1px solid #a993ff}
+#answer.choice-result>div{font-size:14px;line-height:1.5}
+#answer.choice-result{flex-direction:row;align-items:flex-start;min-height:128px;gap:12px;padding:12px}
+#answer .choice-badge{position:sticky;top:0;align-self:flex-start;min-width:76px;min-height:76px;padding:8px;font-size:50px;border-radius:15px}
+#answer .choice-badge[data-wide]{font-size:30px}
+#answer.choice-result>div{min-width:0;flex:1}

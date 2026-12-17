@@ -1,4 +1,4 @@
-﻿const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process')
+const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process')
 const root=path.resolve(__dirname,'..'),dist=path.join(root,'dist')
 process.chdir(root)
 const framework=path.join(process.env.WINDIR||'C:\\Windows','Microsoft.NET','Framework64','v4.0.30319')
@@ -21,4 +21,3 @@ if(!fs.existsSync(core))throw Error('Missing installer payload')
 compile(output,core)
 fs.unlinkSync(core)
 console.log('Custom setup ready:',output)
-

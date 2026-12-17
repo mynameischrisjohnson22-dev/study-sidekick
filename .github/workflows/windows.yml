@@ -1,5 +1,8 @@
 name: Sidekick Windows
 on:
+  push:
+    branches: [main]
+    paths: ["app/**", ".github/workflows/windows.yml"]
   workflow_dispatch:
     inputs:
       sign:
@@ -21,6 +24,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: node --test test.cjs badge.test.cjs
+      - run: node configure.cjs
+        working-directory: app
       - run: npm ci
         working-directory: app
       - run: npm run build
