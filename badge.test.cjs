@@ -8,22 +8,21 @@ test('Default mode, answer badge, copying, clearing and hints',async()=>{
  let response,copy
  vm.runInNewContext(fs.readFileSync('app/panel.js','utf8'),{window:{sidekick:{ask:async()=>response}},document:{getElementById,createElement:el,querySelector:el},navigator:{clipboard:{writeText:t=>copy=t}}})
  nodes.notes.value='Review question'
- nodes.mode.value='multiple_choice'
- for(const label of [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ','1','10','42']){
-  response='**Best supported choice: '+label+'** - Example'
+ assert.equal(nodes.mode.value,'multiple_choice')
+ for(const label of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){
+  response=label
   await nodes.ask.onclick()
+  assert.equal(nodes.answer.children.length,1)
   assert.equal(nodes.answer.children[0].textContent,label)
   await nodes.copy.onclick()
-  assert.equal(copy,label+'\nExample')
+  assert.equal(copy,label)
  }
- response='The correct answer is **B. 4**.\n\n**Why:** 2 + 2 = 4.'
- await nodes.ask.onclick()
- assert.equal(nodes.answer.children[0].textContent,'B')
- nodes.notes.input()
- assert(nodes.copy.disabled)
- response={text:'Please supply labels.'}
- await nodes.ask.onclick()
- assert.equal(nodes.answer.children.length,1)
+ for(const invalid of ['','1','B and C','Let us analyze the question','Answer: D. explanation']){
+  response=invalid
+  await nodes.ask.onclick()
+  assert.equal(nodes.answer.textContent,'')
+  assert(nodes.copy.disabled)
+ }
  nodes.mode.value='hints';response='1. Hint'
  await nodes.ask.onclick()
  assert.equal(nodes.answer.children.length,1)

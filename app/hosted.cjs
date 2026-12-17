@@ -15,7 +15,7 @@ async function ask(base,dir,{content,mode},send=fetch){
  if(!res.ok)throw Error('Sidekick is temporarily unavailable. Please try again later.')
  const data=await res.json()
  if(!data.answer)throw Error('No answer received.')
- if(mode==='multiple_choice' && data.choiceLabel==='')return {text:data.answer}
+ if(mode==='multiple_choice')return data.choiceLabel??data.answer
  return data.answer
 }
 module.exports={origin,ask}

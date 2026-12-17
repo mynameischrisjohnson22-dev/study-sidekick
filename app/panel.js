@@ -68,10 +68,9 @@ $('read').onclick=()=>run(async()=>{
 })
 $('clear').onclick=()=>{notes.value='';clearAnswer();notes.focus()}
 function formatChoice(raw){
-  const text=raw.replace(/\*\*|__|`/g,'').trim()
-  const match=text.match(/^(?:(?:the\s+)?(?:best[- ]supported (?:choice|answer|option)|correct (?:answer|option|choice)|answer|choice|option|label)(?:\s+is)?\s*[:=\-]?\s*(?:(?:option|choice)\s+)?)?[([]?([A-Z]|\d{1,4})(?:[.)\]:]|\s*[-–—]|(?=\n|$))\s*(?:[-–—]\s*)?([\s\S]*)$/i)
-  if(!match||/^\s*(?:and\b|or\b|[,/&])/i.test(match[2]))return {text}
-  return {label:match[1].toUpperCase(),text:match[2].trim()}
+  if(typeof raw!=='string')return {}
+  const value=raw.trim().toUpperCase()
+  return /^[A-Z]$/.test(value)?{label:value}:{}
 }
 let copied='',revision=0
 const answer=$('answer')
@@ -92,8 +91,12 @@ $('ask').onclick=()=>run(async()=>{
   say('Asking Sidekick…')
   const result=await api.ask(text,mode)
   if(request!==revision)return say('Notes or mode changed. Ask again.')
-  if(!result)throw Error('No explanation returned.')
-  const choice=mode==='multiple_choice'?(typeof result==="string"?formatChoice(result):result):{text:result}
+  if(!result&&mode!=='multiple_choice')throw Error('No explanation returned.')
+  const choice=mode==='multiple_choice'?formatChoice(result):{text:result}
+  if(mode==='multiple_choice'&&!choice.label){
+    answer.textContent=''
+    return say('No single choice identified. Capture the full question and all options.')
+  }
   answer.replaceChildren()
   if(choice.label){
     const badge=document.createElement('strong')
@@ -120,6 +123,7 @@ $('copy').onclick=async()=>{
   catch{say('Select the answer and press Ctrl+C.')}
 }
 notes.onkeydown=e=>{if(e.ctrlKey&&e.key==='Enter')$('ask').click()}
+$('mode').value='multiple_choice'
 update()
 $('settings').onclick=()=>$('prefs').showModal()
 $('back').onclick=()=>$('prefs').close()

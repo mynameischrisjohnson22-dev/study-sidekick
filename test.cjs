@@ -7,7 +7,7 @@ test('Hosted request, privacy, guardrails and persistence',async t=>{
   calls++
   const b=JSON.parse(o.body)
   assert.equal(o.headers.Authorization,'Bearer server-only');assert.equal(b.store,false);assert.equal(b.input,'study');assert.equal(b.installation,undefined)
-  return Response.json({output:[{content:[{text:b.text?JSON.stringify({label:'Z',detail:'Example'}):'Answer'}]}]})
+  return Response.json({output:[{content:[{text:b.text?JSON.stringify({label:'Z'}):'Answer'}]}]})
  }}
  let server,base
  async function start(){server=create(options);await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port}
@@ -21,6 +21,6 @@ test('Hosted request, privacy, guardrails and persistence',async t=>{
  assert.equal(await run(),'Answer')
  await new Promise(r=>server.close(r));await start()
  await assert.rejects(run(),/limit/)
- fs.unlinkSync(path.join(dir,'installation.txt'));assert.equal(await run('multiple_choice'),'Z. Example')
+ fs.unlinkSync(path.join(dir,'installation.txt'));assert.equal(await run('multiple_choice'),'Z')
  fs.unlinkSync(path.join(dir,'installation.txt'));await assert.rejects(run(),/limit/);assert.equal(calls,2)
 })

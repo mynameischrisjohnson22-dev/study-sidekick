@@ -32,3 +32,6 @@ dialog::backdrop{background:#080912cc}
 #answer .choice-badge{position:sticky;top:0;align-self:flex-start;min-width:76px;min-height:76px;padding:8px;font-size:50px;border-radius:15px}
 #answer .choice-badge[data-wide]{font-size:30px}
 #answer.choice-result>div{min-width:0;flex:1}
+
+#answer.choice-result{display:grid;place-items:center;padding:8px;min-height:108px}
+#answer.choice-result .choice-badge{position:static;align-self:center;font-size:56px;min-width:84px;min-height:84px}

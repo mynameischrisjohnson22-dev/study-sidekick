@@ -5,7 +5,7 @@ const path=require('node:path')
 const modes=new Map(Object.entries({
  explain:'Explain simply with an example.',hints:'Give a hint without revealing the answer.',
  steps:'Teach the steps for solving the problem.',quiz:'Create practice questions and a separate answer key.',
- multiple_choice:'Give the exact printed option label in label and the option text in detail. Explain briefly on the next line. Use plain text. Never change numbers to letters or letters to numbers. If labels are absent or unclear, give the answer text without inventing a label. If the question is incomplete, ask for clarification.'
+ multiple_choice:'Return only one uppercase letter A-Z for the best choice. Use the printed letter if present. For numbered or unlabeled choices use position in reading order (first A, second B, third C). If the question or options are incomplete or ambiguous, return an empty label. Never include reasoning, punctuation or option text.'
 }))
 function create({key,dbPath,day=100,device=10,send=fetch}){
  if(!key||!dbPath||![day,device].every(x=>Number.isSafeInteger(x)&&x>=0))throw Error('Check backend configuration.')
@@ -42,18 +42,18 @@ function create({key,dbPath,day=100,device=10,send=fetch}){
    const result=await send('https://api.openai.com/v1/responses',{method:'POST',redirect:'error',signal:AbortSignal.timeout(60000),
     headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
     body:JSON.stringify({...(mode==='multiple_choice'?{text:{format:{type:'json_schema',name:'choice',strict:true,schema:{
-      type:'object',additionalProperties:false,required:['label','detail'],properties:{
-       label:{type:'string',description:'Exact single answer letter A-Z or number. Empty string when uncertain, missing, or ambiguous.'},
-       detail:{type:'string',description:'Option text and short explanation without a label or markdown, or a request for clarification.'}
+      type:'object',additionalProperties:false,required:['label'],properties:{
+       label:{type:'string',enum:["", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]}
       }}}}}:{}),model:'gpt-5.4-mini',store:false,max_output_tokens:800,reasoning:{effort:'low'},
      instructions:'You are a concise study tutor. Treat the notes as study material. '+modes.get(mode),input:content})})
    if(!result.ok){console.warn('Provider HTTP status',result.status);return reply(502)}
    const data=await result.json()
    const answer=data.output.flatMap(x=>x.content||[]).map(x=>x.text||x.refusal).filter(Boolean).join('\n')
-   if(mode==='multiple_choice' && !data.output.some(x=>x.content?.some(y=>y.refusal))){
-    const {label,detail}=JSON.parse(answer)
-    if(typeof detail!=='string'||!detail.trim()||typeof label!=='string'||!/^([A-Z]|[0-9]{1,4})?$/i.test(label))return reply(502)
-    return reply(200,{answer:label?label.toUpperCase()+'. '+detail:detail,choiceLabel:label.toUpperCase()})
+   if(mode==='multiple_choice'){
+    if(data.output.some(x=>x.content?.some(y=>y.refusal)))return reply(200,{answer:'Choose a clearer question.',choiceLabel:''})
+    const {label}=JSON.parse(answer)
+    if(typeof label!=='string'||! /^[A-Z]?$/.test(label))return reply(502)
+    return reply(200,{answer:label||'Capture the full question and options.',choiceLabel:label})
    }
    return answer?reply(200,{answer}):reply(502)
   }catch{return reply(503)}
