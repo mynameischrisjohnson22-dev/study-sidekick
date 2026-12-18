@@ -1,7 +1,7 @@
 const {Readable,Transform}=require('node:stream')
 const {pipeline}=require('node:stream/promises')
 const asset='https://github.com/mynameischrisjohnson22-dev/study-sidekick/releases/latest/download/Xeneran-Setup.exe'
-module.exports=(db,enabled,request=fetch)=>{
+module.exports=(db,enabled,request=fetch,emit=()=>{})=>{
  const cap=enabled?Number(process.env.LIVE_DOWNLOADS_PER_DAY||0):0
  const limit=Number.isSafeInteger(cap)&&cap>0?cap:0
  const active=new Map()
@@ -36,7 +36,7 @@ module.exports=(db,enabled,request=fetch)=>{
    source=await request(asset,{signal:AbortSignal.any([abort.signal,AbortSignal.timeout(900000)]),headers:{'Accept-Encoding':'identity'}})
    const size=Number(source.headers.get('content-length'))
    if(source.status!==200||!source.body||!Number.isSafeInteger(size)||size<1||size>268435456||/text|html|json/i.test(source.headers.get('content-type')||''))throw Error('Unavailable asset')
-   row.size=size
+   row.size=size;emit('start')
    res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Disposition':'attachment; filename="Xeneran-Setup.exe"','Content-Length':size,'Cache-Control':'private, no-store, no-transform','X-Content-Type-Options':'nosniff','Accept-Ranges':'none'})
    await pipeline(Readable.fromWeb(source.body),new Transform({transform(chunk,enc,cb){
     row.sent+=chunk.length
@@ -52,7 +52,7 @@ module.exports=(db,enabled,request=fetch)=>{
     try{
      db.prepare('UPDATE transfers SET ended=?,status=?,size=?,sent=? WHERE id=?').run(Date.now(),completed?'sent':row.size?'interrupted':'unavailable',row.size,row.sent,row.id)
      if(completed)db.exec('UPDATE download_counts SET done=done+1 WHERE k=1')
-     db.exec('COMMIT')
+     db.exec('COMMIT');emit(completed?'sent':row.size?'interrupted':'fallback')
     }catch(e){db.exec('ROLLBACK');throw e}
    }
   }

@@ -1,4 +1,4 @@
-module.exports=(db,enabled)=>{
+module.exports=(db,enabled,emit)=>{
  db.exec(`CREATE TABLE IF NOT EXISTS web_event(id TEXT PRIMARY KEY,at INTEGER,button TEXT);
  CREATE INDEX IF NOT EXISTS web_time ON web_event(at);
  CREATE TABLE IF NOT EXISTS web_totals(button TEXT PRIMARY KEY,n INTEGER);`)
@@ -14,7 +14,8 @@ module.exports=(db,enabled)=>{
   if(!['https://xeneran.com','https://www.xeneran.com'].includes(origin))return reply(403)
   res.setHeader('Access-Control-Allow-Origin',origin)
   res.setHeader('Vary','Origin')
-  const m=req.url.match(/^\/website-click\/(header|main|bottom)\/([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/)
+  const u=new URL(req.url,'https://xeneran.com')
+  const m=u.pathname.match(/^\/website-click\/(header|main|bottom)\/([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/)
   if(!m||req.headers['transfer-encoding']||Number(req.headers['content-length']||0)!==0)return reply(400)
   const t=Date.now()
   if(t-windowStart>=1000){windowStart=t;received=0}
@@ -22,7 +23,7 @@ module.exports=(db,enabled)=>{
   clean(t)
   db.exec('BEGIN IMMEDIATE')
   try{
-   if(add.run(m[2],t,m[1]).changes)increment.run(m[1])
+   if(add.run(m[2],t,m[1]).changes){increment.run(m[1]);emit('click',m[1],u.searchParams.get('zone')||'')}
    db.exec('COMMIT')
   }catch(e){db.exec('ROLLBACK');throw e}
   return reply(200,{ok:true})

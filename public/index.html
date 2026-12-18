@@ -1262,13 +1262,32 @@
       </div>
 
       <div class="footer-info">
-        English text recognition runs locally. AI explanations require your own
+        Download analytics use your time zone for an approximate map. English text recognition runs locally. AI explanations require your own
         OpenAI API key. API usage charges may apply.
       </div>
 
       <span> © 2026 Xeneran &nbsp; · &nbsp; <a href="/admin/" style="color:inherit">Admin</a></span>
     </footer>
 
+    <script>
+;(()=>{
+ const q=s=>document.querySelector(s)
+ fetch('https://study-sidekick-production.up.railway.app/v1/site',{credentials:'omit',cache:'no-store'}).then(r=>r.json()).then(s=>{
+  if(s.lead)q('.hero h1').firstChild.nodeValue=s.lead
+  for(const [key,sel] of Object.entries({accent:'.hero h1 span',description:'.hero-description',title:'.bottom-cta h2',subtitle:'.bottom-cta p'}))if(s[key])q(sel).textContent=s[key]
+  if(s.banner){
+   const a=document.createElement('aside');a.textContent=s.banner
+   a.style.cssText='margin:0 auto 24px;max-width:760px;padding:12px;border-radius:14px;background:#ede7ff;color:#4320a0;overflow-wrap:anywhere'
+   q('.hero').prepend(a)
+  }
+  if(s.video&&new URL(s.video).protocol==='https:'){
+   const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='metadata'
+   v.style.cssText='display:block;width:min(92%,950px);margin:24px auto;border-radius:20px'
+   v.onerror=()=>v.remove();v.src=s.video;q('.hero').after(v)
+  }
+ }).catch(()=>{})
+})()
+</script>
     <script>
       const data = [
         [
@@ -2384,7 +2403,7 @@
   if(!e.isTrusted || e.button!==(e.type==='auxclick'?1:0))return
   const button=e.target.closest?.('a[data-download-position]')?.dataset.downloadPosition
   if(!button)return
-  const url='https://study-sidekick-production.up.railway.app/website-click/'+button+'/'+crypto.randomUUID()
+  const url='https://study-sidekick-production.up.railway.app/website-click/'+button+'/'+crypto.randomUUID()+'?zone='+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone||'')
   const send=()=>fetch(url,{method:'POST',keepalive:true,credentials:'omit',referrerPolicy:'strict-origin',redirect:'error'})
   send().catch(()=>send().catch(()=>{}))
  }
