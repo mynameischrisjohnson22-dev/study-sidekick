@@ -51,7 +51,20 @@
 <details style="margin:14px 0"><summary style="cursor:pointer">Last 20 clicks · local time</summary><div id=clickList style="line-height:1.9"></div></details>
 <small>Clicks include repeats. A click can happen without a completed download. Direct GitHub visits are excluded.</small>
 </article>
-<article id=transferBox style="margin-top:14px">
+<article class=stream style="margin-top:14px">
+    <div class=line>
+      <h3 style="margin:0;margin-right:auto">Website download requests</h3>
+      <span id=railwayStatus>Connecting...</span>
+    </div>
+    <div class=meters>
+      <div>Lifetime<output id=railwayTotal>-</output></div>
+      <div>Today<output id=railwayToday>-</output></div>
+      <div>Last 7 days<output id=railwayWeek>-</output></div>
+      <div>This month<output id=railwayMonth>-</output></div>
+    </div>
+    <small>Recorded directly by Railway. Includes repeat requests. Dates use UTC.</small>
+    </article>
+    <article id=transferBox style="margin-top:14px">
 <h3>Tracked file transfers</h3>
 <div class=meters>
 <div>Files sent<output id=done>—</output><small>Since tracking began</small></div>
@@ -66,7 +79,7 @@
 <p id=empty>Waiting for the first transfer.</p>
 <small>Server timestamps. A sent file does not confirm a save or install. GitHub counts can overlap, so totals are kept separate.</small></article>
 <p id=tracking></p><div class=grid>
-<article class=accent>GitHub asset downloads<output id=dl></output><small id=source></small></article>
+<article>GitHub asset downloads<output id=dl></output><small id=source></small></article>
 <article>Active IDs<output id=active></output><small>Distinct IDs with HTTP 200</small></article>
 <article>AI responses<output id=ok></output><small>HTTP 200 incl. clarifications</small></article>
 <article>Rate limited<output id=blocked></output><small id=fail></small></article></div>
@@ -217,6 +230,18 @@ function globe(){
 }
 
 function displayLive(d){
+    const downloads=d.websiteDownloads;
+    $('railwayStatus').textContent=downloads?'Live - Railway':'Backend update pending';
+    if(downloads){
+      for(const [id,key] of Object.entries({
+        railwayTotal:'total',
+        railwayToday:'today',
+        railwayWeek:'week',
+        railwayMonth:'month'
+      })){
+        $(id).textContent=downloads[key].toLocaleString();
+      }
+    }
  updateRoom(d)
  lastData=Date.now()
  const w=d.website
@@ -266,6 +291,7 @@ async function poll(){
  finally{busy=false}
 }
 function offline(){
+    $('railwayStatus').textContent='Offline - last snapshot';
  $('signal').textContent='Offline · last snapshot';$('present').textContent='—';view=null
 
  cancelAnimationFrame(byteFrame);lastBytes=0

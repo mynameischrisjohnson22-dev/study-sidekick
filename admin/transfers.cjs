@@ -9,6 +9,10 @@ module.exports=(db,enabled,request=fetch,emit=()=>{})=>{
  CREATE INDEX IF NOT EXISTS transfers_time ON transfers(started);
  CREATE TABLE IF NOT EXISTS download_counts(k INTEGER PRIMARY KEY,done INTEGER);
  INSERT OR IGNORE INTO download_counts VALUES(1,0);
+  CREATE TABLE IF NOT EXISTS website_download_requests(
+    day TEXT PRIMARY KEY,
+    n INTEGER NOT NULL DEFAULT 0
+  );
  UPDATE transfers SET status='interrupted' WHERE status='sending';`)
  const today=()=>Math.floor(Date.now()/86400000)*86400000
  const used=()=>db.prepare('SELECT count(*) n FROM transfers WHERE started>=?').get(today()).n
@@ -19,10 +23,26 @@ module.exports=(db,enabled,request=fetch,emit=()=>{})=>{
  purge()
  function snapshot(){
   purge()
-  return {limit,used:used(),done:db.prepare('SELECT done FROM download_counts WHERE k=1').get().done,
+  return {
+   websiteDownloads:{
+    total:db.prepare("SELECT coalesce(sum(n),0) n FROM website_download_requests").get().n,
+    today:db.prepare("SELECT coalesce(sum(n),0) n FROM website_download_requests WHERE day=date('now')").get().n,
+    week:db.prepare("SELECT coalesce(sum(n),0) n FROM website_download_requests WHERE day>=date('now','-6 days')").get().n,
+    month:db.prepare("SELECT coalesce(sum(n),0) n FROM website_download_requests WHERE day>=date('now','start of month')").get().n
+   },
+   limit,used:used(),done:db.prepare('SELECT done FROM download_counts WHERE k=1').get().done,
    active:[...active.values()],recent:db.prepare("SELECT * FROM transfers WHERE status!='sending' ORDER BY coalesce(ended,started) DESC,id DESC LIMIT 20").all()}
  }
  async function serve(req,res){
+   if(enabled && req.method==='GET' && !req.headers.range){
+    try {
+     db.prepare(
+      "INSERT INTO website_download_requests VALUES(date('now'),1) ON CONFLICT(day) DO UPDATE SET n=n+1"
+     ).run();
+    } catch(e) {
+     console.warn('Download counter write failed');
+    }
+   }
   const fallback=()=>{if(res.destroyed)return;if(res.headersSent)return res.destroy();res.writeHead(302,{Location:asset,'Cache-Control':'no-store'});res.end()}
   if(!limit||req.method!=='GET'||req.headers.range||active.size>=8||used()>=limit)return fallback()
   const abort=new AbortController()
