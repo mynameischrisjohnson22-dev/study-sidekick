@@ -22,16 +22,16 @@
 <article id=login><h1>Admin access</h1><label>Private admin token<input id=secret type=password autocomplete=off></label><button class=primary id=enter>Open dashboard</button></article>
 <section hidden id=panel>
 <article id=room>
-<div class=line><b class=word>✦ Xeneran</b><span id=signal>Connecting</span><div class="line tools"><select id=sound aria-label="Notification sound"><option value="">Sound off</option><option value="click">Chime on click</option><option value="sent">Chime on file sent</option></select><button id=spin>Pause globe</button><button id=screen>Fullscreen</button></div></div>
+<div class=line><b class=word>✦ Xeneran</b><span id=signal>Connecting</span><div class="line tools"><select id=sound aria-label="Notification sound"><option value="">Sound off</option><option value="click">Chime on click</option><option value="sent">Chime on install</option></select><button id=spin>Pause globe</button><button id=screen>Fullscreen</button></div></div>
 <div class=totals>
-<div>Online apps<output id=present>—</output></div><div>Website clicks<output id=tvClicks>—</output></div><div>Files sent<output id=tvSent>—</output></div><div>AI responses today<output id=tvAi>—</output></div>
+<div>Online apps<output id=present>—</output></div><div>Website clicks<output id=tvClicks>—</output></div><div>Install attempts<output id=tvSent>—</output></div><div>AI responses today<output id=tvAi>—</output></div>
 </div>
 <div class=stage>
 <section><canvas id=earth width=900 height=620 aria-label="Animated globe of recent website clicks and reporting desktop apps"></canvas><div class=legend>● <span>Open apps</span> <b>●</b> <span>Recent clicks & launches</span></div>
 <div id=region>Approximate time zones</div></section>
 <section><h3>Live activity</h3><div id=ticker></div><small id=billing></small></section></div>
 <div class=line><h3 style="margin:0">Popular study modes</h3><small>Today · UTC</small></div><div id=rank></div>
-<small id=scope>Online counts participating app IDs seen in 75 seconds. File totals require transfer tracking. Locations represent device time zones.</small>
+<small id=scope>Online counts participating app IDs seen in 75 seconds. Install attempts are reported by updated installers. Locations represent device time zones.</small>
 </article>
 <details class=compose><summary>Website editor</summary><p>Empty text fields use the original copy. Clear the video or announcement to remove it. Changes appear on the next page load.</p><label>Headline<textarea rows="2" maxlength="48" id=sitelead></textarea></label><label>Purple headline<textarea rows="2" maxlength="48" id=siteaccent></textarea></label><label>Hero description<textarea rows="2" maxlength="300" id=sitedescription></textarea></label><label>Bottom headline<textarea rows="2" maxlength="80" id=sitetitle></textarea></label><label>Bottom description<textarea rows="2" maxlength="200" id=sitesubtitle></textarea></label><label>Promotional video · direct HTTPS .mp4 URL<textarea rows="2" maxlength="1000" id=sitevideo></textarea></label><label>Website announcement<textarea rows="2" maxlength="180" id=sitebanner></textarea></label><button class=primary id=saveSite disabled>Publish website changes</button> <span role=status id=siteStatus></span></details>
 <details class=compose><summary>Desktop announcements</summary><p id=published></p>
@@ -53,7 +53,7 @@
 </article>
 <article class=stream style="margin-top:14px">
     <div class=line>
-      <h3 style="margin:0;margin-right:auto">Website download requests</h3>
+      <h3 style="margin:0;margin-right:auto">Installation attempts</h3>
       <span id=railwayStatus>Connecting...</span>
     </div>
     <div class=meters>
@@ -62,7 +62,7 @@
       <div>Last 7 days<output id=railwayWeek>-</output></div>
       <div>This month<output id=railwayMonth>-</output></div>
     </div>
-    <small>Recorded directly by Railway. Includes repeat requests. Dates use UTC.</small>
+    <small>Recorded when the installer starts. Includes retries and reinstalls. Dates use UTC. <span id=installCompleted></span></small>
     </article>
     <article id=transferBox style="margin-top:14px">
 <h3>Tracked file transfers</h3>
@@ -127,7 +127,7 @@ function rollBytes(n){
  render(t0)
 }
 const labels={multiple_choice:'Multiple choice',explain:'Explain simply',quiz:'Practice quiz',hints:'Hints',steps:'Step by step'}
-const names={click:'Website click',sent:'File sent',start:'Download started',interrupted:'Transfer interrupted',fallback:'GitHub fallback',ai:'AI response',error:'AI error',limited:'Rate limited',first:'First app check-in',subscription:'Subscription',notice:'Announcement'}
+const names={install:'Install started',installed:'Installation successful',click:'Website click',sent:'File sent',start:'Download started',interrupted:'Transfer interrupted',fallback:'GitHub fallback',ai:'AI response',error:'AI error',limited:'Rate limited',first:'First app check-in',subscription:'Subscription',notice:'Announcement'}
 let ctxAudio,previousId,previousDone,previousClicks,view,drawn=false,rotating=!matchMedia('(prefers-reduced-motion: reduce)').matches
 function chime(){
  if(!ctxAudio)return
@@ -168,12 +168,12 @@ function updateRoom(d){
  $('billing').textContent=m.paddle?'Paddle signature checks enabled':'Paddle webhook not configured'
  $('published').textContent=m.notice?'Until '+new Date(m.notice.expires).toLocaleString()+' · '+m.notice.message:'No active announcement.'
  const sum=m.modes.reduce((n,x)=>n+x.n,0)
- for(const [id,value] of Object.entries({present:m.online,tvClicks:d.website.total,tvSent:d.limit||d.done?d.done:'Off',tvAi:sum})){
+ for(const [id,value] of Object.entries({present:m.online,tvClicks:d.website.total,tvSent:d.installs?.total??'-',tvAi:sum})){
  const el=$(id),v=value.toLocaleString()
  if(el.textContent!==v){el.textContent=v;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate?.([{opacity:.35,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:300})}
  }
- if(($('sound').value==='click'&&d.website.total>previousClicks)||($('sound').value==='sent'&&d.done>previousDone))chime()
- previousDone=d.done;previousClicks=d.website.total
+ if(($('sound').value==='click'&&d.website.total>previousClicks)||($('sound').value==='sent'&&d.installs?.total>previousDone))chime()
+ previousDone=d.installs?.total;previousClicks=d.website.total
  const top=m.feed[0]?.id||0
  if(top!==previousId){
   const list=$('ticker'),old=list.scrollTop
@@ -232,9 +232,10 @@ function globe(){
 }
 
 function displayLive(d){
-    const downloads=d.websiteDownloads;
+    const downloads=d.installs;
     $('railwayStatus').textContent=downloads?'Live - Railway':'Backend update pending';
     if(downloads){
+      $('installCompleted').textContent="Successful installations: "+downloads.completed.toLocaleString();
       for(const [id,key] of Object.entries({
         railwayTotal:'total',
         railwayToday:'today',

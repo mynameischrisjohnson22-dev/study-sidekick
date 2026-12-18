@@ -4,6 +4,9 @@ module.exports=(db,enabled,key)=>{
  const secret=process.env.PADDLE_WEBHOOK_SECRET
  const tag=value=>createHmac('sha256',key).update(value).digest('hex')
  const online=new Map()
+ db.exec("CREATE TABLE IF NOT EXISTS install_attempts(id TEXT PRIMARY KEY, version TEXT NOT NULL, day TEXT NOT NULL, completed INTEGER NOT NULL DEFAULT 0); CREATE INDEX IF NOT EXISTS install_attempts_day ON install_attempts(day)")
+ const installSummary=()=>db.prepare("SELECT count(*) total,coalesce(sum(day=date('now')),0) today,coalesce(sum(day>=date('now','-6 days')),0) week,coalesce(sum(day>=date('now','start of month')),0) month,coalesce(sum(completed),0) completed FROM install_attempts").get()
+ 
  db.exec(`CREATE TABLE IF NOT EXISTS monitor_event(id INTEGER PRIMARY KEY AUTOINCREMENT,ts INTEGER,kind TEXT,detail TEXT,x INTEGER,y INTEGER);
  CREATE TABLE IF NOT EXISTS monitor_seen(k TEXT PRIMARY KEY,ts INTEGER);
  CREATE TABLE IF NOT EXISTS bulletin(k INTEGER PRIMARY KEY,id TEXT,message TEXT,expires INTEGER);`)
@@ -63,6 +66,18 @@ module.exports=(db,enabled,key)=>{
    if(!parts.some(s=>/^h1=[a-f0-9]{64}$/i.test(s)&&timingSafeEqual(h,Buffer.from(s.slice(3),'hex'))))return reply(401)
   }
   let body;try{body=JSON.parse(raw)}catch{return reply(400)}
+  if(req.url==='/v1/install'){
+   if(req.headers['content-type']!=='application/json')return reply(415)
+   if(typeof body?.id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(body.id)||typeof body.version!=='string'||!/^[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$/.test(body.version)||!['start','complete'].includes(body.phase))return reply(400)
+   const id=body.id.toLowerCase()
+   if(body.phase==='start'){
+    if(db.prepare("INSERT OR IGNORE INTO install_attempts(id,version,day) VALUES(?,?,date('now'))").run(id,body.version).changes)emit('install',body.version)
+   }else{
+    if(!db.prepare("SELECT 1 ok FROM install_attempts WHERE id=? AND version=?").get(id,body.version))return reply(409)
+    if(db.prepare("UPDATE install_attempts SET completed=1 WHERE id=? AND version=? AND completed=0").run(id,body.version).changes)emit('installed',body.version)
+   }
+   return reply(200,{ok:true})
+  }
   if(paddle){
    if(!['subscription.created','subscription.activated','subscription.canceled','subscription.paused','subscription.resumed'].includes(body?.event_type))return reply(200)
    if(typeof body.event_id!=='string'||!body.event_id)return reply(400)
@@ -100,5 +115,5 @@ module.exports=(db,enabled,key)=>{
   emit('notice',b.message.trim()?'published':'withdrawn')
   return reply(200,{ok:true})
  }
- return {emit,snapshot,receive,publish}
+ return {emit,snapshot,receive,publish,installSummary}
 }

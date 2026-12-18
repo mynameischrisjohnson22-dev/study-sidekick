@@ -27,7 +27,7 @@ function create({key,dbPath,day=100,device=10,send=fetch}){
  }
  const server=http.createServer(async(req,res)=>{
   const reply=(code,obj={})=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
-  if(['/v1/site','/v1/presence','/v1/bulletin','/hooks/paddle'].includes(req.url))return stats.receive(req,res,reply).catch(()=>reply(503))
+  if(['/v1/install','/v1/site','/v1/presence','/v1/bulletin','/hooks/paddle'].includes(req.url))return stats.receive(req,res,reply).catch(()=>reply(503))
   if(req.url.startsWith('/website-click/')){
    try{return stats.click(req,res,reply)}catch{return reply(503)}
   }

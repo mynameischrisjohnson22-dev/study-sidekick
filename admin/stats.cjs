@@ -68,7 +68,7 @@ module.exports=(db,defaults)=>{
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex','Content-Security-Policy':"default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});return res.end(html)}
  const a=Buffer.from(req.headers.authorization||''),b=Buffer.from('Bearer '+token)
  if(a.length!==b.length||!timingSafeEqual(a,b))return reply(401)
- if(req.method==='GET'&&req.url==='/admin/live')return reply(200,{...downloads.snapshot(),website:web.snapshot(),monitor:monitor.snapshot()})
+ if(req.method==='GET'&&req.url==='/admin/live')return reply(200,{...downloads.snapshot(),website:web.snapshot(),installs:monitor.installSummary(),monitor:monitor.snapshot()})
  if(req.method==='POST'&&req.url==='/admin/site')return monitor.publish(req,reply)
  if(req.method==='POST'&&req.url==='/admin/notice')return monitor.publish(req,reply)
  if(req.method==='POST'&&req.url==='/admin/limits'){
