@@ -47,6 +47,19 @@ module.exports=(db,defaults)=>{
  }catch{missed++;console.warn('Analytics write failed')}
  },async route(req,res,reply){
  if(!enabled)return reply(404)
+ const origin=req.headers.origin
+ const endpoint=req.url==='/admin/limits'||/^\/admin\/report\?days=(7|30|90)$/.test(req.url)
+ if(endpoint&&origin){
+   res.setHeader('Vary','Origin')
+   res.setHeader('Cache-Control','no-store')
+   if(!['https://xeneran.com','https://www.xeneran.com','https://study-sidekick-production.up.railway.app'].includes(origin))return reply(403)
+   res.setHeader('Access-Control-Allow-Origin',origin)
+   if(req.method==='OPTIONS'){
+     res.setHeader('Access-Control-Allow-Methods',req.url==='/admin/limits'?'POST':'GET')
+     res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type')
+     res.writeHead(204);res.end();return
+   }
+ }
  if(req.url==='/admin'&&req.method==='GET'){
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex','Content-Security-Policy':"default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});return res.end(html)}
  const a=Buffer.from(req.headers.authorization||''),b=Buffer.from('Bearer '+token)
