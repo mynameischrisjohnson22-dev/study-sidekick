@@ -1009,7 +1009,7 @@
           <a href="#features">How it works</a>
         </nav>
 
-        <a class="nav-download" href="https://github.com/mynameischrisjohnson22-dev/study-sidekick/releases/latest/download/Xeneran-Setup.exe" download>
+        <a class="nav-download" data-download-position="header" href="https://study-sidekick-production.up.railway.app/download/windows" download>
           Download today
           <span>↓</span>
         </a>
@@ -1037,7 +1037,7 @@
         </p>
 
         <div class="hero-actions">
-          <a href="https://github.com/mynameischrisjohnson22-dev/study-sidekick/releases/latest/download/Xeneran-Setup.exe" class="primary-button" download>
+          <a data-download-position="main" href="https://study-sidekick-production.up.railway.app/download/windows" class="primary-button" download>
             <svg
               width="19"
               height="19"
@@ -1234,7 +1234,7 @@
 
         <p>Bring your personal study companion to your desktop.</p>
 
-        <a href="https://github.com/mynameischrisjohnson22-dev/study-sidekick/releases/latest/download/Xeneran-Setup.exe" class="primary-button" download>
+        <a data-download-position="bottom" href="https://study-sidekick-production.up.railway.app/download/windows" class="primary-button" download>
           <svg
             width="19"
             height="19"
@@ -2377,5 +2377,20 @@
 })()
 </script>
 
-  </body>
+  <script id="web-click-tracking">
+(() => {
+ if(!['https://xeneran.com','https://www.xeneran.com'].includes(location.origin))return
+ function record(e){
+  if(!e.isTrusted || e.button!==(e.type==='auxclick'?1:0))return
+  const button=e.target.closest?.('a[data-download-position]')?.dataset.downloadPosition
+  if(!button)return
+  const url='https://study-sidekick-production.up.railway.app/website-click/'+button+'/'+crypto.randomUUID()
+  const send=()=>fetch(url,{method:'POST',keepalive:true,credentials:'omit',referrerPolicy:'strict-origin',redirect:'error'})
+  send().catch(()=>send().catch(()=>{}))
+ }
+ document.addEventListener('click',record,true)
+ document.addEventListener('auxclick',record,true)
+})()
+</script>
+</body>
 </html>

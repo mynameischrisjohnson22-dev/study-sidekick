@@ -1,14 +1,41 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://study-sidekick-production.up.railway.app; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width, initial-scale=1"><title>Xeneran · Admin</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6fc;color:#201c38;font:15px system-ui}main{max-width:1120px;margin:auto;padding:32px 4%}header,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding-bottom:24px;border-bottom:1px solid #deddeb}b.logo{background:#7544ee;color:white;padding:6px 10px;border-radius:12px;font-size:22px}strong{font-size:21px;letter-spacing:-1px}small,p,label{color:#696581}button,input,select{font:inherit;border:1px solid #deddeb;border-radius:10px;padding:10px 14px;background:white;color:inherit;max-width:100%}button{cursor:pointer}button:hover{border-color:#7750ea}.primary{background:#6740d9;color:white}article{background:white;padding:22px;border:1px solid #e5e3ef;border-radius:18px;min-width:0}#login{max-width:440px;margin:10vh auto}#login input{width:100%;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}.wide{grid-template-columns:1.7fr 1fr}h1{letter-spacing:-1px;margin-right:auto}h3{margin:0 0 15px}output{display:block;font-size:34px;font-weight:650;letter-spacing:-1px;margin:8px 0}.accent{background:#281e52;color:white}.accent small{color:#d3c9ff}#chart{height:185px;display:flex;gap:2px;align-items:end;background:repeating-linear-gradient(#eceaf6 0 1px,transparent 1px 46px)}#chart div{flex:1;background:#8056ec;border-radius:4px 4px 0 0}#chart div:hover{background:#39207b}meter{display:block;width:100%;height:16px;accent-color:#7457dc}#notice{color:#ab395e}label input{display:block;width:135px;margin-top:6px}#settings{align-items:end}#signout{margin-left:auto} @media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.wide{grid-template-columns:1fr}article{padding:14px}output{font-size:26px}}
+.stream{background:linear-gradient(120deg,#211943,#40337c);color:white;margin:8px 0}.stream small{color:#ded9ff}.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;margin:24px 0}.meters output{font-variant-numeric:tabular-nums;font-size:clamp(28px,4vw,48px)}#pulse{font-weight:600;color:#ffe09e;font-size:13px}#pulse.on{color:#71efc8}progress{width:100%;accent-color:#73eac5;display:block;margin:6px 0 16px}table{width:100%;white-space:nowrap;text-align:left;border-collapse:collapse;font-size:14px}td,th{padding:12px;border-bottom:1px solid #efedf7}th{color:#686184}td:last-child{color:#945012}tr.sent td:last-child{color:#037557}
 </style><main>
 <header><b class=logo>✦</b><a style="color:inherit;text-decoration:none" href="/" aria-label="Xeneran home"><strong>Xeneran</strong></a><small>ADMIN</small><button hidden id=signout>Sign out</button></header>
 <p id=notice role=status></p>
 <article id=login><h1>Admin access</h1><label>Private admin token<input id=secret type=password autocomplete=off></label><button class=primary id=enter>Open dashboard</button></article>
 <section hidden id=panel>
 <div class=line><h1>Overview</h1><select aria-label="Reporting period" id=range><option value=7>Last 7 days</option><option value=30 selected>Last 30 days</option><option value=90>Last 90 days</option></select><button id=refresh>Refresh</button><button id=csv>Export CSV</button></div>
+<article class=stream>
+<div class=line><h3 style="margin:0;margin-right:auto">Website download clicks</h3><span id=pulse role=status>Connecting…</span></div>
+<div class=meters>
+<div>All buttons<output id=clickTotal>—</output><small>Since website tracking began</small></div>
+<div>Header<output id=clickHeader>—</output></div>
+<div>Main button<output id=clickMain>—</output></div>
+<div>Bottom button<output id=clickBottom>—</output></div>
+</div>
+<small id=lastClick></small>
+<details style="margin:14px 0"><summary style="cursor:pointer">Last 20 clicks · local time</summary><div id=clickList style="line-height:1.9"></div></details>
+<small>Clicks include repeats. A click can happen without a completed download. Direct GitHub visits are excluded.</small>
+</article>
+<article id=transferBox style="margin-top:14px">
+<h3>Tracked file transfers</h3>
+<div class=meters>
+<div>Files sent<output id=done>—</output><small>Since tracking began</small></div>
+<div>In progress<output id=now>—</output><small>Streaming right now</small></div>
+<div>Data streamed<output id=bytes>—</output><small>MiB across active transfers</small></div>
+</div>
+<div id=progress></div>
+<small id=budget></small>
+</article>
+<article style="margin-top:14px"><div class=line><h3 style="margin:0 auto 0 0">Recent transfers</h3><small>Local time · Latest 20</small><button id=exportLive>Export recent</button></div>
+<div style="overflow:auto;max-height:240px"><table><thead><tr><th>Transfer</th><th>Started</th><th>Ended</th><th>Status</th></tr></thead><tbody id=history></tbody></table></div>
+<p id=empty>Waiting for the first transfer.</p>
+<small>Server timestamps. A sent file does not confirm a save or install. GitHub counts can overlap, so totals are kept separate.</small></article>
 <p id=tracking></p><div class=grid>
-<article class=accent>Downloads<output id=dl></output><small id=source></small></article>
+<article class=accent>GitHub asset downloads<output id=dl></output><small id=source></small></article>
 <article>Active IDs<output id=active></output><small>Distinct IDs with HTTP 200</small></article>
 <article>AI responses<output id=ok></output><small>HTTP 200 incl. clarifications</small></article>
 <article>Rate limited<output id=blocked></output><small id=fail></small></article></div>
@@ -22,18 +49,109 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 const $=id=>document.getElementById(id)
 let token='',rows=[],seq=0
 async function api(path,data){
- const r=await fetch('https://study-sidekick-production.up.railway.app/admin/'+path,{redirect:'error',credentials:'omit',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},method:data?'POST':'GET',body:JSON.stringify(data)})
+ const r=await fetch('https://study-sidekick-production.up.railway.app/admin/'+path,{redirect:'error',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(path==='live'?4500:30000),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},method:data?'POST':'GET',body:JSON.stringify(data)})
  if(!r.ok)throw Error(r.status===401?'Check your admin token.':'Request failed ('+r.status+'). Refresh and try again.')
  return r.json()
 }
+let events=[],busy=false,lastData=0,lastRows='',frame=0,target
+const fmt=t=>t?new Date(t).toLocaleString(undefined,{hour12:false})+' · '+String(t%1000).padStart(3,'0')+' ms':'—'
+const units=b=>(b/1048576).toFixed(2)
+function rise(n){
+ if(n===target)return
+ const el=$('done'),old=Number(el.textContent)
+ target=n;cancelAnimationFrame(frame)
+ if(!Number.isFinite(old)||n<=old||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=n;return}
+ const start=performance.now()
+ function tick(t){
+  const p=Math.min(1,(t-start)/550)
+  el.textContent=old+Math.ceil((n-old)*p)
+  if(p<1)frame=requestAnimationFrame(tick)
+ }
+ frame=requestAnimationFrame(tick)
+ el.animate?.([{transform:'translateY(6px)',color:'#72f3c7'},{transform:'translateY(0)',color:'white'}],{duration:550})
+}
+let byteFrame=0,lastBytes=0
+function rollBytes(n){
+ cancelAnimationFrame(byteFrame)
+ const from=lastBytes,t0=performance.now()
+ function render(t){
+  const p=n<=from||matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,Math.max(0,(t-t0)/850))
+  lastBytes=from+(n-from)*p
+  $('bytes').textContent=units(lastBytes)
+  if(p<1)byteFrame=requestAnimationFrame(render)
+ }
+ render(t0)
+}
+function displayLive(d){
+ lastData=Date.now()
+ const w=d.website
+ if(!w)throw Error('Backend update pending')
+ $('pulse').className='on'
+ $('pulse').textContent='● Live · '+new Date().toLocaleTimeString()
+ for(const k of ['total','header','main','bottom']){
+  const el=$('click'+k[0].toUpperCase()+k.slice(1))
+  if(el.textContent!==String(w[k])){
+   if(el.textContent!=='—'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate?.([{transform:'translateY(9px)',opacity:0.35,color:'#78ffd6'},{transform:'translateY(0)',opacity:1}],{duration:400})
+   el.textContent=String(w[k])
+  }
+ }
+ const last=w.recent[0]
+ $('lastClick').textContent=last?'Last click · '+last.button+' · '+fmt(last.at):'Waiting for the first website click'
+ $('clickList').replaceChildren()
+ for(const c of w.recent){const li=document.createElement('div');li.textContent=fmt(c.at)+' · '+c.button;$('clickList').append(li)}
+ $('transferBox').hidden=!d.limit&&!d.used&&!d.done
+ $('history').closest('article').hidden=$('transferBox').hidden&&!d.recent.length
+ $('budget').textContent=d.limit?d.used+' of '+d.limit+' tracked starts today (UTC). Overflow goes directly to GitHub.':'Set LIVE_DOWNLOADS_PER_DAY on the backend to enable tracking. Downloads go directly to GitHub.'
+ rise(d.done)
+ const streams=d.active.filter(x=>x.size)
+ $('now').textContent=streams.length
+ rollBytes(streams.reduce((s,x)=>s+x.sent,0))
+ $('progress').replaceChildren()
+ for(const x of d.active){
+ const item=document.createElement('div'),bar=document.createElement('progress')
+ item.textContent='#'+x.id+' · '+(x.size?units(x.sent)+' / '+units(x.size)+' MiB · '+Math.floor(x.sent*100/x.size)+'%':'Connecting to GitHub')+' · '+fmt(x.started)
+ if(x.size){bar.max=x.size;bar.value=x.sent}
+ $('progress').append(item,bar)
+ }
+ const key=JSON.stringify(d.recent)
+ if(lastRows===key)return
+ lastRows=key;events=d.recent;$('history').replaceChildren();$('empty').hidden=events.length>0
+ for(const x of events){
+ const tr=document.createElement('tr');tr.className=x.status
+ for(const value of ['#'+x.id,fmt(x.started),fmt(x.ended),({sent:'Sent',interrupted:'Interrupted',unavailable:'Source unavailable'})[x.status]]){
+ const cell=document.createElement('td');cell.textContent=value;tr.append(cell)}
+ $('history').append(tr)
+ }
+}
+async function poll(){
+ if(busy||$('panel').hidden||document.hidden)return
+ busy=true
+ try{const d=await api('live');if(!$('panel').hidden)displayLive(d)}
+ catch{offline()}
+ finally{busy=false}
+}
+function offline(){
+ cancelAnimationFrame(byteFrame);lastBytes=0
+ $('pulse').textContent='Offline · retrying';$('pulse').className=''
+ $('now').textContent=$('bytes').textContent='—';$('progress').replaceChildren()
+}
+setInterval(()=>{if(lastData&&Date.now()-lastData>5000)offline();poll()},1000)
+document.addEventListener('visibilitychange',poll)
+$('exportLive').onclick=()=>{
+ const a=document.createElement('a');a.download='xeneran-transfers.csv'
+ const lines=events.map(x=>[x.id,new Date(x.started).toISOString(),x.ended?new Date(x.ended).toISOString():'',x.status,x.sent,x.size].join(','))
+ a.href=URL.createObjectURL(new Blob([['id,started_utc,ended_utc,status,streamed_bytes,total_bytes',...lines].join('\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+
 async function load(){
  const ticket=++seq; $('csv').disabled=true; $('save').disabled=true; $('notice').textContent='Loading…'
  try{
  const n=+$('range').value,r=await api('report?days='+n)
  if(ticket!==seq)return; $('csv').disabled=false; $('save').disabled=false; $('login').hidden=true;$('panel').hidden=$('signout').hidden=false
  $('notice').textContent=''
+ poll()
  $('tracking').textContent='Tracking enabled '+(r.start||'unknown')+' · Downloads checked '+(r.gh.asOf||'never')+(r.missed?' · Warning: '+r.missed+' writes failed since restart':'')
- $('dl').textContent=r.gh.total??'—';$('source').textContent='GitHub · current assets'+(r.gh.stale?' · refresh failed':'')
+ $('dl').textContent=r.gh.total??'—';$('source').textContent='All sources · 5 min cache'+(r.gh.stale?' · refresh failed':'')
  for(let k of ['active','ok','blocked'])$(k).textContent=r.summary[k].toLocaleString()
  $('fail').textContent=r.summary.failed+' server errors'
  rows=Array.from({length:n},(_,j)=>{let d=new Date(Date.parse(r.today)-(n-1-j)*86400000).toISOString().slice(0,10);return r.daily.find(x=>x.d===d)||{d,active:null,ok:null,blocked:null,failed:null}})

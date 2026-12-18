@@ -27,6 +27,10 @@ function create({key,dbPath,day=100,device=10,send=fetch}){
  }
  const server=http.createServer(async(req,res)=>{
   const reply=(code,obj={})=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
+  if(req.url.startsWith('/website-click/')){
+   try{return stats.click(req,res,reply)}catch{return reply(503)}
+  }
+  if(req.url==='/download/windows'&&['GET','HEAD'].includes(req.method))return stats.serve(req,res).catch(()=>{console.warn('Download tracking failed');if(!res.headersSent&&!res.destroyed)reply(503)})
   if(req.url.startsWith('/admin'))return stats.route(req,res,reply).catch(()=>reply(503))
   if(req.method==='GET'&&req.url==='/health')return reply(200,{ok:true})
   if(req.method!=='POST'||req.url!=='/v1/ask')return reply(404)

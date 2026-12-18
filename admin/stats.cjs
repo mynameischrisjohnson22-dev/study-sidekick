@@ -6,6 +6,8 @@ module.exports=(db,defaults)=>{
  db.exec(`CREATE TABLE IF NOT EXISTS xa(d TEXT,i TEXT,m TEXT,s INTEGER,n INTEGER,PRIMARY KEY(d,i,m,s));
  CREATE TABLE IF NOT EXISTS xl(k INTEGER PRIMARY KEY,day INTEGER,device INTEGER);
  CREATE TABLE IF NOT EXISTS xd(id INTEGER PRIMARY KEY,n INTEGER,name TEXT);`)
+ const web=require("./clicks.cjs")(db,enabled)
+ const downloads=require("./transfers.cjs")(db,enabled)
  const limits=()=>{const x=db.prepare('SELECT day,device FROM xl WHERE k=1').get()||defaults;return {day:Math.min(x.day,defaults.day),device:Math.min(x.device,defaults.device)}}
  db.exec("CREATE TABLE IF NOT EXISTS xmeta(k TEXT PRIMARY KEY,v TEXT)")
  const meta=k=>db.prepare("SELECT v FROM xmeta WHERE k=?").get(k)?.v
@@ -37,7 +39,7 @@ module.exports=(db,defaults)=>{
  }
  return {total:db.prepare("SELECT sum(n) n FROM xd WHERE lower(name)='xeneran-setup.exe'").get().n,stale:err,asOf:meta("sync")}
  }
- return {limits,record(id,m,s){
+ return {click:web.click,serve:downloads.serve,limits,record(id,m,s){
  if(!enabled)return
  try{
  const d=new Date().toISOString().slice(0,10)
@@ -48,7 +50,7 @@ module.exports=(db,defaults)=>{
  },async route(req,res,reply){
  if(!enabled)return reply(404)
  const origin=req.headers.origin
- const endpoint=req.url==='/admin/limits'||/^\/admin\/report\?days=(7|30|90)$/.test(req.url)
+ const endpoint=req.url==='/admin/live'||req.url==='/admin/limits'||/^\/admin\/report\?days=(7|30|90)$/.test(req.url)
  if(endpoint&&origin){
    res.setHeader('Vary','Origin')
    res.setHeader('Cache-Control','no-store')
@@ -64,6 +66,7 @@ module.exports=(db,defaults)=>{
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex','Content-Security-Policy':"default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});return res.end(html)}
  const a=Buffer.from(req.headers.authorization||''),b=Buffer.from('Bearer '+token)
  if(a.length!==b.length||!timingSafeEqual(a,b))return reply(401)
+ if(req.method==='GET'&&req.url==='/admin/live')return reply(200,{...downloads.snapshot(),website:web.snapshot()})
  if(req.method==='POST'&&req.url==='/admin/limits'){
  if(req.headers['content-type']!=='application/json')return reply(415)
  let raw='';for await(let c of req){raw+=c;if(raw.length>160)return reply(413)}
