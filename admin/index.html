@@ -1,0 +1,57 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Xeneran · Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6fc;color:#201c38;font:15px system-ui}main{max-width:1120px;margin:auto;padding:32px 4%}header,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding-bottom:24px;border-bottom:1px solid #deddeb}b.logo{background:#7544ee;color:white;padding:6px 10px;border-radius:12px;font-size:22px}strong{font-size:21px;letter-spacing:-1px}small,p,label{color:#696581}button,input,select{font:inherit;border:1px solid #deddeb;border-radius:10px;padding:10px 14px;background:white;color:inherit;max-width:100%}button{cursor:pointer}button:hover{border-color:#7750ea}.primary{background:#6740d9;color:white}article{background:white;padding:22px;border:1px solid #e5e3ef;border-radius:18px;min-width:0}#login{max-width:440px;margin:10vh auto}#login input{width:100%;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}.wide{grid-template-columns:1.7fr 1fr}h1{letter-spacing:-1px;margin-right:auto}h3{margin:0 0 15px}output{display:block;font-size:34px;font-weight:650;letter-spacing:-1px;margin:8px 0}.accent{background:#281e52;color:white}.accent small{color:#d3c9ff}#chart{height:185px;display:flex;gap:2px;align-items:end;background:repeating-linear-gradient(#eceaf6 0 1px,transparent 1px 46px)}#chart div{flex:1;background:#8056ec;border-radius:4px 4px 0 0}#chart div:hover{background:#39207b}meter{display:block;width:100%;height:16px;accent-color:#7457dc}#notice{color:#ab395e}label input{display:block;width:135px;margin-top:6px}#settings{align-items:end}#signout{margin-left:auto} @media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.wide{grid-template-columns:1fr}article{padding:14px}output{font-size:26px}}
+</style><main>
+<header><b class=logo>✦</b><strong>Xeneran</strong><small>ADMIN</small><button hidden id=signout>Sign out</button></header>
+<p id=notice role=status></p>
+<article id=login><h1>Admin access</h1><label>Private admin token<input id=secret type=password autocomplete=off></label><button class=primary id=enter>Open dashboard</button></article>
+<section hidden id=panel>
+<div class=line><h1>Overview</h1><select aria-label="Reporting period" id=range><option value=7>Last 7 days</option><option value=30 selected>Last 30 days</option><option value=90>Last 90 days</option></select><button id=refresh>Refresh</button><button id=csv>Export CSV</button></div>
+<p id=tracking></p><div class=grid>
+<article class=accent>Downloads<output id=dl></output><small id=source></small></article>
+<article>Active IDs<output id=active></output><small>Distinct IDs with HTTP 200</small></article>
+<article>AI responses<output id=ok></output><small>HTTP 200 incl. clarifications</small></article>
+<article>Rate limited<output id=blocked></output><small id=fail></small></article></div>
+<div class="grid wide"><article><h3>Daily active IDs</h3><p id=peak></p><div id=chart></div><p class=line style="justify-content:space-between"><span id=start></span><span id=end></span></p><small>UTC days · CSV blanks mean no records. First and current days may be partial.</small></article>
+<article><h3>Responses by study mode</h3><div id=modes></div></article></div>
+<article><h3>Daily AI request limits</h3><p id=cap></p><div id=settings class=line><label>All installations<input id=day type=number min=0 required></label><label>Per installation<input id=device type=number min=0 required></label><button id=save class=primary>Apply limits</button></div><p>Zero pauses requests for everyone. Changes take effect immediately. Counters reset at midnight UTC.</p></article>
+<p>GitHub counts downloads across currently published Xeneran-Setup.exe assets, including repeats. The date filter applies only to API activity. One person can use several installation IDs. Opening the app alone does not count as activity.</p></section></main>
+<script>
+const $=id=>document.getElementById(id)
+let token='',rows=[],seq=0
+async function api(path,data){
+ const r=await fetch('/admin/'+path,{headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},method:data?'POST':'GET',body:JSON.stringify(data)})
+ if(!r.ok)throw Error(r.status===401?'Check your admin token.':'Request failed ('+r.status+'). Refresh and try again.')
+ return r.json()
+}
+async function load(){
+ const ticket=++seq; $('csv').disabled=true; $('save').disabled=true; $('notice').textContent='Loading…'
+ try{
+ const n=+$('range').value,r=await api('report?days='+n)
+ if(ticket!==seq)return; $('csv').disabled=false; $('save').disabled=false; $('login').hidden=true;$('panel').hidden=$('signout').hidden=false
+ $('notice').textContent=''
+ $('tracking').textContent='Tracking enabled '+(r.start||'unknown')+' · Downloads checked '+(r.gh.asOf||'never')+(r.missed?' · Warning: '+r.missed+' writes failed since restart':'')
+ $('dl').textContent=r.gh.total??'—';$('source').textContent='GitHub · current assets'+(r.gh.stale?' · refresh failed':'')
+ for(let k of ['active','ok','blocked'])$(k).textContent=r.summary[k].toLocaleString()
+ $('fail').textContent=r.summary.failed+' server errors'
+ rows=Array.from({length:n},(_,j)=>{let d=new Date(Date.parse(r.today)-(n-1-j)*86400000).toISOString().slice(0,10);return r.daily.find(x=>x.d===d)||{d,active:null,ok:null,blocked:null,failed:null}})
+ let max=Math.max(...rows.map(x=>x.active));$('peak').textContent=max?'Peak · '+max+' in one day':'No successful requests recorded'
+ $('chart').replaceChildren()
+ for(let x of rows){let el=document.createElement('div');el.title=x.active===null?x.d+' · no records':x.d+' · '+x.active+' active · '+x.ok+' responses';el.style.height=(max?100*x.active/max:0)+'%';$('chart').append(el)}
+ $('start').textContent=rows[0].d;$('end').textContent=r.today
+ $('modes').textContent=r.modes.length?'':'No responses yet'
+ for(let x of r.modes){let p=document.createElement('p'),m=document.createElement('meter');p.textContent=({explain:'Explain simply',multiple_choice:'Multiple choice',steps:'Step by step',quiz:'Practice quiz',hints:'Hints'})[x.m]+' · '+x.n;m.max=r.summary.ok;m.value=x.n;p.append(m);$('modes').append(p)}
+ for(let k of ['day','device']){$(k).max=r.defaults[k];$(k).value=r.limits[k]}
+ $('cap').textContent='Railway maximums · '+r.defaults.day+' total / '+r.defaults.device+' per installation'
+ }catch(e){if(ticket===seq){$('panel').hidden=true;$('login').hidden=false;$('notice').textContent=e.message}}
+}
+$('enter').onclick=()=>{token=$('secret').value.trim();$('secret').value='';load()}
+$('secret').onkeydown=e=>{if(e.key==='Enter')$('enter').click()}
+$('refresh').onclick=$('range').onchange=load
+$('signout').onclick=()=>location.reload()
+$('save').onclick=async()=>{if(!['day','device'].every(k=>$(k).reportValidity()))return
+let day=+$('day').value,device=+$('device').value
+if(!confirm('Apply '+day+' total and '+device+' per installation each day?'))return
+try{await api('limits',{day,device});await load();if(!$('notice').textContent)$('notice').textContent='Limits saved.'}catch(e){$('notice').textContent=e.message}}
+$('csv').onclick=()=>{let a=document.createElement('a');a.download='xeneran-daily.csv';a.href=URL.createObjectURL(new Blob([['date_utc,active_ids,responses,limited,errors',...rows.map(x=>[x.d,x.active,x.ok,x.blocked,x.failed].join(','))].join('\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+</script></html>

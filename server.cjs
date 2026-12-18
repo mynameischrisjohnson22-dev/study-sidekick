@@ -11,11 +11,12 @@ function create({key,dbPath,day=100,device=10,send=fetch}){
  if(!key||!dbPath||![day,device].every(x=>Number.isSafeInteger(x)&&x>=0))throw Error('Check backend configuration.')
  const db=new DatabaseSync(dbPath)
  db.exec('CREATE TABLE IF NOT EXISTS usage (bucket TEXT PRIMARY KEY, n INTEGER, until INTEGER)')
+ const stats=require('./admin/stats.cjs')(db,{day,device})
  const get=db.prepare('SELECT n FROM usage WHERE bucket=?')
  const add=db.prepare('INSERT INTO usage VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET n=n+1')
  function allow(id){
   const now=Date.now(), ttl=86400000
-  const limits=[['all',day,ttl],[id,device,ttl],['burst',10,60000],[id+'-m',3,60000]]
+  const {day,device}=stats.limits();const limits=[['all',day,ttl],[id,device,ttl],['burst',10,60000],[id+'-m',3,60000]]
   db.exec('BEGIN IMMEDIATE')
   try{
    db.prepare('DELETE FROM usage WHERE until<=?').run(now)
@@ -26,6 +27,7 @@ function create({key,dbPath,day=100,device=10,send=fetch}){
  }
  const server=http.createServer(async(req,res)=>{
   const reply=(code,obj={})=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))}
+  if(req.url.startsWith('/admin'))return stats.route(req,res,reply).catch(()=>reply(503))
   if(req.method==='GET'&&req.url==='/health')return reply(200,{ok:true})
   if(req.method!=='POST'||req.url!=='/v1/ask')return reply(404)
   if(req.headers['content-type']!=='application/json'||req.headers.origin)return reply(403)
@@ -37,6 +39,7 @@ function create({key,dbPath,day=100,device=10,send=fetch}){
   }catch{return reply(400)}
   const {content,mode,installation}=body||{}
   if(typeof installation!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/i.test(installation)||!modes.has(mode)||typeof content!=='string'||!content.trim()||content.length>6000)return reply(400)
+  res.once('finish',()=>stats.record(installation,mode,res.statusCode))
   try{
    if(!allow(createHash('sha256').update(installation.toLowerCase()).digest('hex')))return reply(429)
    const result=await send('https://api.openai.com/v1/responses',{method:'POST',redirect:'error',signal:AbortSignal.timeout(60000),
