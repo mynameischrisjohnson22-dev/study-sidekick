@@ -5,7 +5,63 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Xeneran — Your AI Study Companion</title>
+    <title>Xeneran — AI Study Companion for Windows</title>
+    <meta name="description" content="Xeneran is an AI study companion for Windows. Read text from your lesson, review your notes, and ask for explanations, hints, step-by-step help or practice questions." />
+    <link rel="canonical" href="https://xeneran.com/" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Xeneran" />
+    <meta property="og:title" content="Xeneran — AI Study Companion for Windows" />
+    <meta property="og:description" content="Xeneran is an AI study companion for Windows. Read text from your lesson, review your notes, and ask for explanations, hints, step-by-step help or practice questions." />
+    <meta property="og:url" content="https://xeneran.com/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Xeneran — AI Study Companion for Windows" />
+    <meta name="twitter:description" content="Xeneran is an AI study companion for Windows. Read text from your lesson, review your notes, and ask for explanations, hints, step-by-step help or practice questions." />
+    <script type="application/ld+json" id="xeneran-structured-data">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://xeneran.com/#website",
+      "url": "https://xeneran.com/",
+      "name": "Xeneran",
+      "alternateName": "Xeneran AI Study Companion"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://xeneran.com/#webpage",
+      "url": "https://xeneran.com/",
+      "name": "Xeneran \u2014 AI Study Companion for Windows",
+      "description": "Xeneran is an AI study companion for Windows. Read text from your lesson, review your notes, and ask for explanations, hints, step-by-step help or practice questions.",
+      "isPartOf": {
+        "@id": "https://xeneran.com/#website"
+      },
+      "mainEntity": {
+        "@id": "https://xeneran.com/#app"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://xeneran.com/#app",
+      "name": "Xeneran",
+      "url": "https://xeneran.com/",
+      "description": "Xeneran is an AI study companion for Windows. Read text from your lesson, review your notes, and ask for explanations, hints, step-by-step help or practice questions.",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Windows 10, Windows 11 (64-bit)",
+      "downloadUrl": "https://study-sidekick-production.up.railway.app/download/windows",
+      "featureList": [
+        "Screen text recognition",
+        "Editable study notes",
+        "AI explanations",
+        "Study hints",
+        "Step-by-step help",
+        "Practice questions"
+      ]
+    }
+  ]
+}
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
@@ -964,6 +1020,52 @@
       #askSidekick.required {
         box-shadow: 0 0 0 3px #c5acff;
       }
+
+      /* Product information */
+      .product-about {
+        padding: 64px 0 32px;
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr;
+        gap: clamp(24px, 6vw, 76px);
+        align-items: start;
+      }
+      .product-about h2 {
+        font-size: clamp(30px, 4vw, 44px);
+        line-height: 1.1;
+        letter-spacing: -1.8px;
+        margin-bottom: 16px;
+      }
+      .product-about p {
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.7;
+      }
+      .product-about .about-lead {
+        color: var(--text);
+        font-size: 17px;
+        line-height: 1.65;
+        margin-bottom: 14px;
+      }
+      .product-facts {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 5px 22px;
+      }
+      .product-facts details { padding: 19px 0; }
+      .product-facts details + details { border-top: 1px solid var(--border); }
+      .product-facts summary {
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.5;
+      }
+      .product-facts summary::marker { color: var(--primary); }
+      .product-facts details p { margin-top: 9px; }
+      @media (max-width: 760px) {
+        .product-about { grid-template-columns: 1fr; padding: 48px 0 24px; }
+      }
     </style>
   </head>
 
@@ -1153,6 +1255,28 @@
           This interactive preview uses sample answers and requires no screen
           sharing.
         </p>
+      </section>
+
+      <section class="container product-about" id="about" aria-labelledby="about-title">
+        <div>
+          <h2 id="about-title">What is Xeneran?</h2>
+          <p class="about-lead">Xeneran is an AI study companion for Windows that helps you understand lessons and work through questions without leaving your study material.</p>
+          <p>Keep a compact Xeneran window beside your lesson, review text in editable notes, and choose the type of study support you need.</p>
+        </div>
+        <div class="product-facts">
+          <details open>
+            <summary>How does Xeneran work?</summary>
+            <p>Select a screen or window you have permission to share. Read the visible text using local English text recognition, review your notes, and ask Xeneran a question.</p>
+          </details>
+          <details open>
+            <summary>What can I use Xeneran for?</summary>
+            <p>Understand a difficult concept, request a hint, work through a question step by step, or generate practice questions to check your understanding.</p>
+          </details>
+          <details open>
+            <summary>Where can I download Xeneran?</summary>
+            <p>The official Xeneran Windows app is available on <a href="#download" style="color:#7047eb;text-decoration:underline">this website</a> for 64-bit Windows 10 and Windows 11.</p>
+          </details>
+        </div>
       </section>
 
       <!-- LIVE DOWNLOAD COUNTER -->
