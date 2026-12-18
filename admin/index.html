@@ -33,6 +33,12 @@
 <div class=line><h3 style="margin:0">Popular study modes</h3><small>Today · UTC</small></div><div id=rank></div>
 <small id=scope>Online counts participating app IDs seen in 75 seconds. Install attempts are reported by updated installers. Locations represent device time zones.</small>
 </article>
+<details class=compose id=emailListPanel><summary>Email list <span id=emailListCount></span></summary>
+<p>People who opted in to Xeneran update emails. Addresses are not verified. Keep this list private.</p>
+<div class=line><button id=emailListRefresh>Refresh list</button><small id=emailListStatus role=status></small></div>
+<div style="overflow:auto;margin:12px 0"><table><thead><tr><th>Email address</th><th>Signed up (local time)</th><th>Action</th></tr></thead><tbody id=emailListRows></tbody></table></div>
+<div class=line><button id=emailListPrev disabled>Previous</button><span id=emailListPage></span><button id=emailListNext disabled>Next</button></div>
+</details>
 <details class=compose><summary>Website editor</summary><p>Empty text fields use the original copy. Clear the video or announcement to remove it. Changes appear on the next page load.</p><label>Headline<textarea rows="2" maxlength="48" id=sitelead></textarea></label><label>Purple headline<textarea rows="2" maxlength="48" id=siteaccent></textarea></label><label>Hero description<textarea rows="2" maxlength="300" id=sitedescription></textarea></label><label>Bottom headline<textarea rows="2" maxlength="80" id=sitetitle></textarea></label><label>Bottom description<textarea rows="2" maxlength="200" id=sitesubtitle></textarea></label><label>Promotional video · direct HTTPS .mp4 URL<textarea rows="2" maxlength="1000" id=sitevideo></textarea></label><label>Website announcement<textarea rows="2" maxlength="180" id=sitebanner></textarea></label><button class=primary id=saveSite disabled>Publish website changes</button> <span role=status id=siteStatus></span></details>
 <details class=compose><summary>Desktop announcements</summary><p id=published></p>
 <textarea id=draft maxlength=220 placeholder="Write a short announcement for Xeneran desktop users" aria-label="Announcement"></textarea>
@@ -95,6 +101,43 @@ async function api(path,data){
  if(!r.ok)throw Error(r.status===401?'Check your admin token.':'Request failed ('+r.status+'). Refresh and try again.')
  return r.json()
 }
+let emailOffset=0,emailTicket=0
+async function loadEmailList(offset=0){
+ const ticket=++emailTicket
+ $('emailListStatus').textContent='Loading…'
+ $('emailListPrev').disabled=$('emailListNext').disabled=true
+ try{
+  const data=await api('subscribers?offset='+offset)
+  if(ticket!==emailTicket||$('panel').hidden)return
+  if(offset>0&&offset>=data.total)return loadEmailList(Math.max(0,Math.floor((data.total-1)/50)*50))
+  emailOffset=offset
+  $('emailListCount').textContent='· '+data.total.toLocaleString()
+  $('emailListRows').replaceChildren()
+  for(const entry of data.subscribers){
+   const tr=document.createElement('tr')
+   for(const value of [entry.email,new Date(entry.created_at).toLocaleString()]){
+    const td=document.createElement('td');td.textContent=value;tr.append(td)
+   }
+   const cell=document.createElement('td'),remove=document.createElement('button')
+   remove.textContent='Remove';remove.type='button'
+   remove.onclick=async()=>{
+    if(!confirm('Remove '+entry.email+' from the email list?'))return
+    remove.disabled=true
+    try{await api('subscribers/remove',{email:entry.email});await loadEmailList(emailOffset)}
+    catch(e){$('emailListStatus').textContent=e.message;remove.disabled=false}
+   }
+   cell.append(remove);tr.append(cell);$('emailListRows').append(tr)
+  }
+  $('emailListStatus').textContent=data.total?'':'No email signups yet.'
+  $('emailListPage').textContent=data.total?(offset+1)+'–'+(offset+data.subscribers.length)+' of '+data.total:'0 subscribers'
+  $('emailListPrev').disabled=offset===0
+  $('emailListNext').disabled=offset+50>=data.total
+ }catch(e){if(ticket===emailTicket)$('emailListStatus').textContent=e.message}
+}
+$('emailListPanel').addEventListener('toggle',()=>{if($('emailListPanel').open)loadEmailList(0)})
+$('emailListRefresh').onclick=()=>loadEmailList(emailOffset)
+$('emailListPrev').onclick=()=>loadEmailList(Math.max(0,emailOffset-50))
+$('emailListNext').onclick=()=>loadEmailList(emailOffset+50)
 let events=[],busy=false,lastData=0,lastRows='',frame=0,target
 const fmt=t=>t?new Date(t).toLocaleString(undefined,{hour12:false})+' · '+String(t%1000).padStart(3,'0')+' ms':'—'
 const units=b=>(b/1048576).toFixed(2)

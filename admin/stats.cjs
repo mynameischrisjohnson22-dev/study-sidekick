@@ -9,6 +9,7 @@ module.exports=(db,defaults)=>{
  const monitor=require('./monitor.cjs')(db,enabled,salt)
  const web=require("./clicks.cjs")(db,enabled,monitor.emit)
  const downloads=require("./transfers.cjs")(db,enabled,fetch,monitor.emit)
+ const subscribers=require('./subscribers.cjs')(db,enabled)
  const limits=()=>{const x=db.prepare('SELECT day,device FROM xl WHERE k=1').get()||defaults;return {day:Math.min(x.day,defaults.day),device:Math.min(x.device,defaults.device)}}
  db.exec("CREATE TABLE IF NOT EXISTS xmeta(k TEXT PRIMARY KEY,v TEXT)")
  const meta=k=>db.prepare("SELECT v FROM xmeta WHERE k=?").get(k)?.v
@@ -40,7 +41,7 @@ module.exports=(db,defaults)=>{
  }
  return {total:db.prepare("SELECT sum(n) n FROM xd WHERE lower(name)='xeneran-setup.exe'").get().n,stale:err,asOf:meta("sync")}
  }
- return {receive:monitor.receive,click:web.click,serve:downloads.serve,limits,record(id,m,s){
+ return {subscribe:subscribers.receive,receive:monitor.receive,click:web.click,serve:downloads.serve,limits,record(id,m,s){
  if(!enabled)return
  try{
  monitor.emit(s===200?'ai':s===429?'limited':'error',m)
@@ -52,14 +53,15 @@ module.exports=(db,defaults)=>{
  },async route(req,res,reply){
  if(!enabled)return reply(404)
  const origin=req.headers.origin
- const endpoint=req.url==='/admin/site'||req.url==='/admin/notice'||req.url==='/admin/live'||req.url==='/admin/limits'||/^\/admin\/report\?days=(7|30|90)$/.test(req.url)
+ const subscriberPage=req.url.match(/^\/admin\/subscribers\?offset=(0|[1-9]\d{0,8})$/)
+ const endpoint=!!subscriberPage||req.url==='/admin/subscribers/remove'||req.url==='/admin/site'||req.url==='/admin/notice'||req.url==='/admin/live'||req.url==='/admin/limits'||/^\/admin\/report\?days=(7|30|90)$/.test(req.url)
  if(endpoint&&origin){
    res.setHeader('Vary','Origin')
    res.setHeader('Cache-Control','no-store')
    if(!['https://xeneran.com','https://www.xeneran.com','https://study-sidekick-production.up.railway.app'].includes(origin))return reply(403)
    res.setHeader('Access-Control-Allow-Origin',origin)
    if(req.method==='OPTIONS'){
-     res.setHeader('Access-Control-Allow-Methods',['/admin/site','/admin/limits','/admin/notice'].includes(req.url)?'POST':'GET')
+     res.setHeader('Access-Control-Allow-Methods',['/admin/site','/admin/limits','/admin/notice','/admin/subscribers/remove'].includes(req.url)?'POST':'GET')
      res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type')
      res.writeHead(204);res.end();return
    }
@@ -68,6 +70,8 @@ module.exports=(db,defaults)=>{
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex','Content-Security-Policy':"default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});return res.end(html)}
  const a=Buffer.from(req.headers.authorization||''),b=Buffer.from('Bearer '+token)
  if(a.length!==b.length||!timingSafeEqual(a,b))return reply(401)
+ if(req.method==='GET'&&subscriberPage)return subscribers.list(Number(subscriberPage[1]),reply)
+ if(req.method==='POST'&&req.url==='/admin/subscribers/remove')return subscribers.remove(req,reply)
  if(req.method==='GET'&&req.url==='/admin/live')return reply(200,{...downloads.snapshot(),website:web.snapshot(),installs:monitor.installSummary(),monitor:monitor.snapshot()})
  if(req.method==='POST'&&req.url==='/admin/site')return monitor.publish(req,reply)
  if(req.method==='POST'&&req.url==='/admin/notice')return monitor.publish(req,reply)

@@ -2386,5 +2386,94 @@
  document.addEventListener('auxclick',record,true)
 })()
 </script>
+  <style>
+    #emailSignup {
+      border: 1px solid #e5e0f5; border-radius: 24px; padding: 32px;
+      width: min(440px, calc(100% - 32px)); max-height: calc(100% - 32px);
+      margin: auto; color: #171625; background: #fff;
+      box-shadow: 0 24px 100px #16102e40; overflow: auto;
+    }
+    #emailSignup::backdrop { background: #1a153d73; backdrop-filter: blur(3px); }
+    #emailSignup .email-logo {
+      width: 48px; height: 48px; display: grid; place-items: center;
+      border-radius: 14px; background: #eee9ff; color: #7047eb; font-size: 26px;
+      margin-bottom: 20px;
+    }
+    #emailSignup h2 { font-size: 25px; font-weight: 800; line-height: 1.2; letter-spacing: -.8px; margin-bottom: 10px; }
+    #emailSignup p { font-size: 14px; line-height: 1.65; color: #737286; margin-bottom: 22px; }
+    #emailSignup label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
+    #emailSignup input { width: 100%; padding: 14px; background: #faf9fd; border: 1px solid #dedbec; border-radius: 11px; color: #171625; }
+    #emailSignup input:focus { border-color: #7047eb; outline: 3px solid #7047eb25; }
+    #emailSignup .email-submit { width: 100%; padding: 14px; margin-top: 12px; border-radius: 11px; color: white; background: #7047eb; font-weight: 700; }
+    #emailSignup .email-submit:hover { background: #5934d3; }
+    #emailSignup .email-submit:disabled { opacity: .65; cursor: wait; }
+    #emailSignup .email-dismiss { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin-top: 18px; }
+    #emailSignup .email-dismiss button { background: transparent; color: #625a79; font-size: 13px; padding: 9px 3px; text-decoration: underline; text-underline-offset: 3px; }
+    #emailSignup #emailSignupStatus { margin: 10px 0 0; color: #625a79; font-size: 13px; }
+    #emailSignup #emailSignupStatus:empty { display: none; }
+    #emailSignup button:focus-visible { outline: 3px solid #7047eb65; outline-offset: 3px; }
+    @media (max-width: 480px) { #emailSignup { padding: 24px; } }
+  </style>
+  <dialog id="emailSignup" aria-labelledby="emailSignupTitle" aria-describedby="emailSignupDescription">
+    <div class="email-logo" aria-hidden="true">✦</div>
+    <h2 id="emailSignupTitle">Stay in the loop.</h2>
+    <p id="emailSignupDescription">Get notified by email about new Xeneran features, updates, and changes.</p>
+    <form id="emailSignupForm">
+      <label for="signupEmail">Email address</label>
+      <input id="signupEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required autofocus>
+      <button class="email-submit" id="emailSubmit" type="submit">Notify me</button>
+      <p id="emailSignupStatus" role="status" aria-live="polite"></p>
+    </form>
+    <div class="email-dismiss">
+      <button id="emailLater" type="button">Not right now</button>
+      <button id="emailNever" type="button">Never show again</button>
+    </div>
+  </dialog>
+  <script id="email-list-signup">
+(() => {
+  const $=id=>document.getElementById(id)
+  const dialog=$('emailSignup'), form=$('emailSignupForm'), status=$('emailSignupStatus')
+  const submit=$('emailSubmit'), input=$('signupEmail')
+  const key='xeneran-email-signup-v1'
+  let dismissed=false,submitting=false,subscribed=false
+  const read=store=>{try{return window[store].getItem(key)}catch{return null}}
+  const save=(store,value)=>{try{window[store].setItem(key,value)}catch{}}
+  const eligible=()=>!dismissed&&!read('localStorage')&&!read('sessionStorage')
+  function show(){
+    if(!eligible()||dialog.open)return
+    if(document.hidden||document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select,[contenteditable="true"]')){
+      setTimeout(show,3000);return
+    }
+    if(typeof dialog.showModal==='function')dialog.showModal()
+  }
+  function close(permanent){
+    dismissed=true
+    save(permanent?'localStorage':'sessionStorage',permanent?'never':'later')
+    dialog.close()
+  }
+  $('emailLater').onclick=()=>close(false)
+  $('emailNever').onclick=()=>close(true)
+  dialog.addEventListener('cancel',e=>{e.preventDefault();close(false)})
+  form.addEventListener('submit',async e=>{
+    e.preventDefault()
+    if(submitting)return
+    if(subscribed){dialog.close();return}
+    submitting=true;submit.disabled=true;submit.textContent='Signing up…';status.textContent=''
+    try{
+      const r=await fetch('https://study-sidekick-production.up.railway.app/v1/subscribe',{
+        method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',
+        body:JSON.stringify({email:input.value}),signal:AbortSignal.timeout(10000)
+      })
+      if(!r.ok||!(await r.json()).ok)throw Error()
+      save('localStorage','subscribed');subscribed=dismissed=true
+      input.value='';input.disabled=true;submit.textContent='Done'
+      status.textContent='You’re on the list. Thank you!'
+      $('emailLater').hidden=$('emailNever').hidden=true
+    }catch{status.textContent='Could not sign you up. Please try again.';submit.textContent='Notify me'}
+    finally{submitting=false;submit.disabled=false}
+  })
+  if(eligible())setTimeout(show,7000)
+})()
+  </script>
 </body>
 </html>
