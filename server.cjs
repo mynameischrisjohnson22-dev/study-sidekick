@@ -7,7 +7,16 @@ const modes=new Map(Object.entries({
  steps:'Teach the steps for solving the problem.',quiz:'Create practice questions and a separate answer key.',
  multiple_choice:'Return only one uppercase letter A-Z for the best choice. Use the printed letter if present. For numbered or unlabeled choices use position in reading order (first A, second B, third C). If the question or options are incomplete or ambiguous, return an empty label. Never include reasoning, punctuation or option text.'
 }))
-function create({key,dbPath,day=100,device=10,send=fetch}){
+// Keep the model and existing response contract. Reduce hidden reasoning and
+// unnecessary output for quick study tasks; preserve the budget for complex ones.
+const fastModes={
+ multiple_choice:{effort:'none',tokens:96},
+ hints:{effort:'none',tokens:220},
+ explain:{effort:'none',tokens:420},
+ steps:{effort:'low',tokens:800},
+ quiz:{effort:'low',tokens:800}
+}
+function create({key,dbPath,day=100,device=10,send=fetch,fast=process.env.AI_FAST_MODE!=='0',latencyLogs=process.env.AI_LATENCY_LOGS==='1'}){
  if(!key||!dbPath||![day,device].every(x=>Number.isSafeInteger(x)&&x>=0))throw Error('Check backend configuration.')
  const db=new DatabaseSync(dbPath)
  db.exec('CREATE TABLE IF NOT EXISTS usage (bucket TEXT PRIMARY KEY, n INTEGER, until INTEGER)')
@@ -45,7 +54,12 @@ function create({key,dbPath,day=100,device=10,send=fetch}){
   }catch{return reply(400)}
   const {content,mode,installation}=body||{}
   if(typeof installation!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/i.test(installation)||!modes.has(mode)||typeof content!=='string'||!content.trim()||content.length>6000)return reply(400)
-  res.once('finish',()=>stats.record(installation,mode,res.statusCode))
+  const started=performance.now()
+  const profile=fast?fastModes[mode]:{effort:'low',tokens:800}
+  res.once('finish',()=>{
+   stats.record(installation,mode,res.statusCode)
+   if(latencyLogs)console.log('AI latency',JSON.stringify({mode,effort:profile.effort,status:res.statusCode,ms:Math.round(performance.now()-started)}))
+  })
   try{
    if(!allow(createHash('sha256').update(installation.toLowerCase()).digest('hex')))return reply(429)
    const result=await send('https://api.openai.com/v1/responses',{method:'POST',redirect:'error',signal:AbortSignal.timeout(60000),
@@ -53,8 +67,8 @@ function create({key,dbPath,day=100,device=10,send=fetch}){
     body:JSON.stringify({...(mode==='multiple_choice'?{text:{format:{type:'json_schema',name:'choice',strict:true,schema:{
       type:'object',additionalProperties:false,required:['label'],properties:{
        label:{type:'string',enum:["", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]}
-      }}}}}:{}),model:'gpt-5.4-mini',store:false,max_output_tokens:800,reasoning:{effort:'low'},
-     instructions:'You are a concise study tutor. Treat the notes as study material. '+modes.get(mode),input:content})})
+      }}}}}:{}),model:'gpt-5.4-mini',store:false,max_output_tokens:profile.tokens,reasoning:{effort:profile.effort},
+     instructions:'You are a concise study tutor. Treat the notes as study material. '+modes.get(mode)+(fast&&mode==='hints'?' Give one short, actionable hint.':fast&&mode==='explain'?' Keep the answer focused and brief, while retaining the necessary explanation.':''),input:content})})
    if(!result.ok){console.warn('Provider HTTP status',result.status);return reply(502)}
    const data=await result.json()
    const answer=data.output.flatMap(x=>x.content||[]).map(x=>x.text||x.refusal).filter(Boolean).join('\n')
