@@ -43,6 +43,11 @@ module.exports=(db,enabled,key)=>{
  async function receive(req,res,reply){
   if(!enabled)return reply(404)
   const now=Date.now()
+  if(req.url==='/v1/download-count'){
+   if(req.method!=='GET')return reply(405)
+   res.setHeader('Access-Control-Allow-Origin','*')
+   return reply(200,{total:db.prepare('SELECT count(*) n FROM install_attempts').get().n})
+  }
   if(req.url==='/v1/site'&&req.method==='GET'){
    res.setHeader('Access-Control-Allow-Origin','*')
    return reply(200,site())
