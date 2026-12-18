@@ -2388,45 +2388,223 @@
 </script>
   <style>
     #emailSignup {
-      border: 1px solid #e5e0f5; border-radius: 24px; padding: 32px;
-      width: min(440px, calc(100% - 32px)); max-height: calc(100% - 32px);
-      margin: auto; color: #171625; background: #fff;
-      box-shadow: 0 24px 100px #16102e40; overflow: auto;
+      width: min(450px, calc(100% - 32px));
+      max-height: calc(100% - 32px);
+      max-height: calc(100dvh - 32px);
+      margin: auto;
+      padding: 0;
+      color: #171625;
+      border: 1px solid #ffffff70;
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 32px 100px #16102e55, 0 8px 24px #16102e24;
+      overflow: auto;
+      overscroll-behavior: contain;
     }
-    #emailSignup::backdrop { background: #1a153d73; backdrop-filter: blur(3px); }
+    #emailSignup[open] { animation: xeneran-email-enter .3s cubic-bezier(.22,.68,.2,1) both; }
+    #emailSignup::backdrop { background: #15112b80; backdrop-filter: blur(5px); }
+    @keyframes xeneran-email-enter {
+      from { opacity: 0; transform: translateY(12px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    #emailSignup .email-banner {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 28px 30px 30px;
+      background: radial-gradient(ellipse at 100% 0%, #926dff 0%, transparent 62%),
+                  linear-gradient(145deg, #251449 0%, #49299b 54%, #7047eb 100%);
+      color: #fff;
+    }
+    #emailSignup .email-orbit {
+      position: absolute;
+      right: -48px;
+      top: -54px;
+      width: 235px;
+      height: 235px;
+      border: 1px solid #ffffff36;
+      border-radius: 50%;
+      transform: rotate(-18deg);
+      pointer-events: none;
+      z-index: -1;
+    }
+    #emailSignup .email-orbit::before,
+    #emailSignup .email-orbit::after {
+      content: "";
+      position: absolute;
+      inset: 22px;
+      border: 1px solid #ffffff28;
+      border-radius: 50%;
+    }
+    #emailSignup .email-orbit::after { inset: 48px; background: #ffffff0c; }
+    #emailSignup .email-star {
+      position: absolute;
+      top: 32px;
+      right: 34px;
+      color: #c5b1ff;
+      font-size: 72px;
+      line-height: 1;
+      pointer-events: none;
+      opacity: .85;
+    }
+    #emailSignup .email-star::after {
+      content: "✦";
+      position: absolute;
+      top: -6px;
+      right: -11px;
+      font-size: 27px;
+      color: #a7f4df;
+    }
+    #emailSignup .email-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -.2px;
+    }
     #emailSignup .email-logo {
-      width: 48px; height: 48px; display: grid; place-items: center;
-      border-radius: 14px; background: #eee9ff; color: #7047eb; font-size: 26px;
-      margin-bottom: 20px;
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 1px solid #ffffff36;
+      border-radius: 9px;
+      background: #ffffff20;
+      color: #fff;
+      font-size: 20px;
     }
-    #emailSignup h2 { font-size: 25px; font-weight: 800; line-height: 1.2; letter-spacing: -.8px; margin-bottom: 10px; }
-    #emailSignup p { font-size: 14px; line-height: 1.65; color: #737286; margin-bottom: 22px; }
-    #emailSignup label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
-    #emailSignup input { width: 100%; padding: 14px; background: #faf9fd; border: 1px solid #dedbec; border-radius: 11px; color: #171625; }
-    #emailSignup input:focus { border-color: #7047eb; outline: 3px solid #7047eb25; }
-    #emailSignup .email-submit { width: 100%; padding: 14px; margin-top: 12px; border-radius: 11px; color: white; background: #7047eb; font-weight: 700; }
-    #emailSignup .email-submit:hover { background: #5934d3; }
+    #emailSignup h2 {
+      position: relative;
+      max-width: 265px;
+      margin: 0;
+      color: #fff;
+      font-size: 33px;
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -1.45px;
+      outline: none;
+    }
+    #emailSignup .email-banner p {
+      max-width: 290px;
+      margin: 12px 0 0;
+      color: #f2edff;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    #emailSignup .email-body { padding: 26px 30px 22px; }
+    #emailSignup label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 650;
+      color: #343044;
+    }
+    #emailSignup input {
+      width: 100%;
+      min-height: 51px;
+      padding: 14px 15px;
+      background: #faf9fd;
+      border: 1px solid #dedbec;
+      border-radius: 12px;
+      color: #171625;
+      font-size: 15px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    #emailSignup input::placeholder { color: #817b91; }
+    #emailSignup input:focus { border-color: #7047eb; outline: none; box-shadow: 0 0 0 4px #7047eb1c; }
+    #emailSignup .email-submit {
+      display: block;
+      width: 100%;
+      min-height: 50px;
+      margin-top: 13px;
+      padding: 13px 18px;
+      color: #fff;
+      border-radius: 12px;
+      background: linear-gradient(120deg, #7650ed, #6339db);
+      box-shadow: 0 7px 15px #7047eb22;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    #emailSignup .email-submit:hover { background: #5934d3; box-shadow: 0 8px 18px #7047eb38; }
     #emailSignup .email-submit:disabled { opacity: .65; cursor: wait; }
-    #emailSignup .email-dismiss { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin-top: 18px; }
-    #emailSignup .email-dismiss button { background: transparent; color: #625a79; font-size: 13px; padding: 9px 3px; text-decoration: underline; text-underline-offset: 3px; }
-    #emailSignup #emailSignupStatus { margin: 10px 0 0; color: #625a79; font-size: 13px; }
+    #emailSignup .email-dismiss {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin-top: 18px;
+      padding-top: 15px;
+      border-top: 1px solid #edeaf4;
+    }
+    #emailSignup .email-dismiss button {
+      min-height: 42px;
+      padding: 8px 14px;
+      color: #655d77;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    #emailSignup #emailLater { border-color: #e5e0ee; color: #443b59; }
+    #emailSignup .email-dismiss button:hover { background: #f3effb; color: #5934d3; }
+    #emailSignup #emailNever { text-decoration: underline; text-underline-offset: 3px; }
+    #emailSignup #emailSignupStatus {
+      margin: 10px 0 0;
+      padding: 11px 12px;
+      background: #fdf1f3;
+      border-radius: 9px;
+      color: #982741;
+      font-size: 13px;
+      line-height: 1.5;
+    }
     #emailSignup #emailSignupStatus:empty { display: none; }
-    #emailSignup button:focus-visible { outline: 3px solid #7047eb65; outline-offset: 3px; }
-    @media (max-width: 480px) { #emailSignup { padding: 24px; } }
+    #emailSignup:has(#signupEmail:disabled) .email-field,
+    #emailSignup:has(#signupEmail:disabled) .email-dismiss { display: none; }
+    #emailSignup:has(#signupEmail:disabled) #emailSignupStatus {
+      margin: 0;
+      background: #edf9f1;
+      color: #226744;
+    }
+    #emailSignup [hidden] { display: none !important; }
+    #emailSignup button:focus-visible { outline: 3px solid #7047eb85; outline-offset: 3px; }
+    @media (max-width: 480px) {
+      #emailSignup .email-banner { padding: 23px 22px 26px; }
+      #emailSignup .email-body { padding: 22px; }
+      #emailSignup h2 { font-size: 29px; letter-spacing: -1.1px; }
+      #emailSignup .email-star { font-size: 53px; right: 24px; top: 31px; }
+      #emailSignup .email-brand { margin-bottom: 20px; }
+      #emailSignup .email-dismiss { justify-content: center; gap: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #emailSignup[open] { animation: none; }
+      #emailSignup button, #emailSignup input { transition: none; }
+    }
   </style>
   <dialog id="emailSignup" aria-labelledby="emailSignupTitle" aria-describedby="emailSignupDescription">
-    <div class="email-logo" aria-hidden="true">✦</div>
-    <h2 id="emailSignupTitle">Stay in the loop.</h2>
-    <p id="emailSignupDescription">Get notified by email about new Xeneran features, updates, and changes.</p>
-    <form id="emailSignupForm">
-      <label for="signupEmail">Email address</label>
-      <input id="signupEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required autofocus>
-      <button class="email-submit" id="emailSubmit" type="submit">Notify me</button>
-      <p id="emailSignupStatus" role="status" aria-live="polite"></p>
-    </form>
-    <div class="email-dismiss">
-      <button id="emailLater" type="button">Not right now</button>
-      <button id="emailNever" type="button">Never show again</button>
+    <div class="email-banner">
+      <div class="email-orbit" aria-hidden="true"></div>
+      <div class="email-star" aria-hidden="true">✦</div>
+      <div class="email-brand"><span class="email-logo" aria-hidden="true">✦</span> Xeneran</div>
+      <h2 id="emailSignupTitle" tabindex="-1" autofocus>Good things<br> are coming.</h2>
+      <p id="emailSignupDescription">Be the first to hear about new features, updates, and changes to Xeneran.</p>
+    </div>
+    <div class="email-body">
+      <form id="emailSignupForm">
+        <div class="email-field">
+          <label for="signupEmail">Email address</label>
+          <input id="signupEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
+        </div>
+        <p id="emailSignupStatus" role="status" aria-live="polite"></p>
+        <button class="email-submit" id="emailSubmit" type="submit">Notify me</button>
+      </form>
+      <div class="email-dismiss">
+        <button id="emailLater" type="button">Not right now</button>
+        <button id="emailNever" type="button">Never show again</button>
+      </div>
     </div>
   </dialog>
   <script id="email-list-signup">
